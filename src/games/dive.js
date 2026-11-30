@@ -167,6 +167,8 @@ function endDive(s, events) {
   // the others drop everything, closest to the sub first; the chips are stacked at the end of the line, 3 to a stack
   const lost = s.seats.map((_, i) => i).filter((i) => !s.divers[i].back).sort((a, b) => s.divers[a].pos - s.divers[b].pos || a - b);
   const pile = [];
+  const sinking = lost.filter((i) => s.divers[i].carried.length); // the divers who lose chips: the screen sinks them together, before the BUSTED events
+  if (sinking.length) events.push({ type: 'DROWNED', seats: sinking.slice() });
   lost.forEach((i) => {
     const ids = s.divers[i].carried.flat();
     if (ids.length) events.push({ type: 'BUSTED', seat: i, count: ids.length });

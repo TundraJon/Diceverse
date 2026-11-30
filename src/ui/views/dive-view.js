@@ -3,6 +3,7 @@ import { renderDie, REVEAL_MS, SETTLE_MS } from '../dice.js';
 import { statusOverride } from '../avatars.js';
 import { DIVER, SUBMARINE } from '../diver.js';
 import { points, pipsOf, canTurnBack } from '../../games/dive.js';
+import { ensureSinkerSprite } from '../sinker-art.js';
 
 // All the theme words live here so another skin is a small change.
 const THEME = {
@@ -113,18 +114,20 @@ export const diveView = {
       airMax: st.options.air,
       levels,
       line: st.line.map((sl) => (sl.t === 'c' ? { t: 'c', chips: sl.chips.slice() } : { t: 'b' })),
-      divers: st.divers.map((d) => ({ pos: d.pos, dir: d.dir, turned: d.turned, back: d.back, carried: d.carried.map((u) => u.slice()) })),
+      divers: st.divers.map((d) => ({ pos: d.pos, dir: d.dir, turned: d.turned, back: d.back, gone: false, carried: d.carried.map((u) => u.slice()) })), // (gone: sunk this dive, no longer drawn)
       pts: st.seats.map((_, i) => points(st, i)),
       rolled: st.turn.rolled ? st.turn.rolled.slice() : null,
       info: st.turn.roll && st.turn.phase === 'hunt' ? `Rolled ${st.turn.rolled.map(pipsOf).join(' + ')} = ${st.turn.roll.sum}${st.turn.roll.carried ? `, minus ${st.turn.roll.carried} carried` : ''} = ${st.turn.roll.jumps} jump${st.turn.roll.jumps === 1 ? '' : 's'}` : '',
       settling: false,
       banner: null,
       drop: null,
+      sink: null, // { seats, at } while the divers who lost their chips sink
     };
   },
 
   build(ui) {
     ensureDiverCss();
+    ensureSinkerSprite();
     ui.table.classList.add('divewrap');
     ui.scores.hidden = true;
     ui.chips = el('div', 'climbchips');
@@ -203,7 +206,7 @@ export const diveView = {
           cell.setAttribute('role', 'img');
           cell.setAttribute('aria-label', `Slot ${idx + 1}: ${slot.chips.length > 1 ? `a stack of ${slot.chips.length}` : 'a chip'}, level ${shapeOf(view, slot)}`);
         } else cell.setAttribute('aria-label', `Slot ${idx + 1}: empty`);
-        const who = view.divers.findIndex((d) => !d.back && d.pos === idx + 1);
+        const who = view.divers.findIndex((d) => !d.back && !d.gone && d.pos === idx + 1);
         if (who >= 0) {
           const d = view.divers[who];
           const rtl = r % 2 === 1; // a right-to-left row: deeper is to the left
@@ -215,6 +218,43 @@ export const diveView = {
       // the snake: even rows run left to right, odd rows right to left (a short last row sits at the end it starts from)
       cells.forEach((c, k) => { c.style.gridArea = `1 / ${r % 2 === 1 ? 8 - k : k + 1}`; row.appendChild(c); });
       ui.path.appendChild(row);
+    }
+    // the divers who ran out of air sink together: straight down from their place to the last row of treasure, fading out when they touch the bottom, with bubbles
+    if (view.sink) {
+      const pr = ui.path.getBoundingClientRect();
+      const rows = ui.path.querySelectorAll('.chr');
+      const last = rows.length ? rows[rows.length - 1].getBoundingClientRect() : null;
+      const rp = parseFloat(document.documentElement.style.getPropertyValue('--rp')) || 1;
+      view.sink.seats.forEach((i, k) => {
+        const cell = ui.path.querySelector(`.ch[data-i="${view.divers[i].pos - 1}"]`);
+        if (!cell || !last) return;
+        const cr = cell.getBoundingClientRect();
+        const cy = cr.top + cr.height / 2;
+        const w = el('span', 'dvsink');
+        w.style.left = `${cr.left + cr.width / 2 - pr.left + k * 10}px`;
+        w.style.top = `${cy - pr.top}px`;
+        w.style.setProperty('--drop', `${Math.max(26, last.top + last.height / 2 - cy)}px`);
+        w.style.setProperty('--gear', colorOf(view, i));
+        w.style.animationDelay = `${-Math.max(0, performance.now() - view.sink.at)}ms`; // a redraw during the sink keeps the animation going
+        w.setAttribute('role', 'img');
+        w.setAttribute('aria-label', `${view.seats[i].name} runs out of air and sinks`);
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 720 600');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', '#dv-sinker');
+        use.setAttribute('width', '720');
+        use.setAttribute('height', '600');
+        svg.appendChild(use);
+        w.appendChild(svg);
+        for (let b = 0; b < 6; b++) {
+          const bub = el('i', 'dvbub');
+          bub.style.left = `${70 + (b * 7) % 22}%`;
+          bub.style.top = `${34 + (b * 5) % 20}%`;
+          bub.style.animationDelay = `${-(b * 0.19 * rp * 1000) - Math.max(0, performance.now() - view.sink.at)}ms`;
+          w.appendChild(bub);
+        }
+        ui.path.appendChild(w);
+      });
     }
     ui.banner.hidden = !view.banner;
     ui.banner.textContent = view.banner ? view.banner.text : '';
@@ -296,6 +336,12 @@ export const diveView = {
         view.air = ev.air;
         if (ev.air <= 0) { view.banner = { text: THEME.airGone }; ctx.announce(THEME.airGone); delay = ctx.reduced ? 400 : 900; }
         break;
+      case 'DROWNED': // the divers who lose their chips sink together (they are not drawn in their cells any more)
+        view.sink = { seats: ev.seats.slice(), at: performance.now() };
+        view.banner = null;
+        ev.seats.forEach((i) => { view.divers[i].gone = true; });
+        delay = ctx.reduced ? 700 : 2800; // twice the Cliffhanger fall (1.4 s); the Result pause setting lengthens it
+        break;
       case 'TURNED_BACK':
         view.divers[ev.seat].dir = 'up';
         view.divers[ev.seat].turned = true;
@@ -345,6 +391,7 @@ export const diveView = {
         delay = ctx.reduced ? 500 : 1100;
         break;
       case 'BUSTED':
+        view.sink = null;
         view.divers[ev.seat].carried = [];
         view.banner = { text: `${name(ev.seat)}: ${THEME.lost}` };
         ctx.announce(`${name(ev.seat)} lost ${ev.count} chip${ev.count === 1 ? '' : 's'}`);
@@ -362,7 +409,7 @@ export const diveView = {
       case 'DIVE_STARTED':
         view.dive = ev.dive;
         view.air = ev.air;
-        view.divers.forEach((d) => { d.pos = 0; d.dir = 'down'; d.turned = false; d.back = false; d.carried = []; });
+        view.divers.forEach((d) => { d.pos = 0; d.dir = 'down'; d.turned = false; d.back = false; d.gone = false; d.carried = []; });
         view.banner = null;
         delay = 300;
         break;
