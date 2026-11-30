@@ -1343,3 +1343,14 @@ Deep Dive sinking diver: smaller, the same width as a diver in its cell (the use
 - [x] `src/ui/theme.css`: `.dvsink` has no fixed size; the bubbles and their rise use `--s` (bubbles at least 3 px). `src/ui/sinker-art.js`: the white outline is 16 units wide (was 10) and the white detail lines 15 (were 9), so they still show at the smaller size *(my choice)*.
 
 Verification (scratch script, none committed): `preflight` clean. Playwright at real speed with 3 players (390x844, 360x740 Large, 320x640 Larger, 768x1024): in each, the sinking diver's width equals 1.2 x the cell width, the height is 5/6 of the width, no sideways scroll; 16 checks, 0 failures, 0 JS errors; screenshots looked at (390, 320). The timing, colours, bubbles and reduced motion of Build Log 114 are unchanged (not run again). Not checked: a real phone (how the white lines read at 47 px).
+
+## Build Log 116 (completed)
+
+Longer banners in Cliffhanger and Pirate Plunder, and the Rough seas banner now names the tiles (the user could not read them in time; "2. Go ahead and build those", meaning the banner text only, no tile highlights).
+
+- [x] `src/ui/views/cliffhanger-view.js`: the "X won column N!" banner (event `COLUMN_WON`) stays 2.2 s (was 1.1 s); 0.8 s with reduced motion (was 0.4 s).
+- [x] `src/ui/views/plunder-view.js`: the Rough seas banner (event `BUSTED`) stays 3.0 s (was 1.5 s); 1.2 s with reduced motion (was 0.6 s). Its text names the tiles: "Rough seas! Tile 36 is lost. Your tile 27 goes back to the sea." (for another player "Ann's tile 27 ..."; each sentence is left out when there is no such tile; with neither tile it stays "Rough seas! Haul lost."). The screen-reader line says the same. `src/ui/theme.css`: the Pirate Plunder banner may now wrap onto two lines (`.pkstage .banner`: `width: max-content; max-width: 92%; white-space: normal`).
+- [x] The Result pause setting (Build Log 113) multiplies these new lengths again. Not done on purpose (the user chose text only): no highlight of the lost tile and the returned tile. The banner sits over the tile rows, so for those 3 seconds it covers some of the tiles it names *(a possible later change: move the banner, or add the highlights)*.
+- [x] My first text had a coin picture after each tile number; it wrapped badly at 320 px, so it was taken out before the commit.
+
+Verification (scratch scripts, none committed): `preflight` clean. Playwright at real speed: Cliffhanger, from a saved game one BANK away from winning a column (built in Node with the real rules): the banner lasts 2.2 s at Normal and 4.4 s at Slowest; Pirate Plunder, a real game with 2 bots until a Rough seas banner: it lasts 3.0 s, the text names the lost tile, at 390x844 and 320x640 (screenshots looked at: it wraps to two lines and stays inside the screen); 0 JS errors. Not checked: a real phone, a Rough seas where a player has no tile to return (covered by the text rules, not seen), and the banner on the 3 other tile options.

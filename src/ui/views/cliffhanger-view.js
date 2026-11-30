@@ -289,7 +289,7 @@ export const cliffhangerView = {
         view.banner = { text: `${name(ev.seat)} won column ${ev.col}!`, good: true };
         ctx.log(`${name(ev.seat)} won column ${ev.col}`);
         ctx.announce(`${name(ev.seat)} won column ${ev.col}`);
-        delay = ctx.reduced ? 400 : 1100;
+        delay = ctx.reduced ? 800 : 2200; // the banner stays twice as long as before (the user could not read it)
         break;
       case 'TURN_ENDED':
         view.markers = {};

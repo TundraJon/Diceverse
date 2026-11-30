@@ -294,11 +294,18 @@ export const plunderView = {
       case 'BUSTED':
         if (ev.turned !== null) view.tiles[ev.turned] = 'down';
         if (ev.returned !== null) { view.stacks[ev.seat].pop(); view.tiles[ev.returned] = 'mid'; }
-        view.banner = { text: THEME.bust };
+        {
+          // the banner says which tiles: the highest tile in the sea is lost and the player's top tile goes back to the sea
+          const who = name(ev.seat);
+          const parts = [];
+          if (ev.turned !== null) parts.push(`Tile ${ev.turned} is lost.`);
+          if (ev.returned !== null) parts.push(`${who === 'You' ? 'Your' : `${who}'s`} tile ${ev.returned} goes back to the sea.`);
+          view.banner = { text: parts.length ? `Rough seas! ${parts.join(' ')}` : THEME.bust };
+          ctx.announce(`${who} failed to take a tile.${parts.length ? ` ${parts.join(' ')}` : ''}`);
+        }
         ctx.log(`${name(ev.seat)} failed${ev.turned !== null ? `: tile ${ev.turned} is lost` : ''}${ev.returned !== null ? `, tile ${ev.returned} goes back` : ''}`);
-        ctx.announce(`${name(ev.seat)} failed to take a tile`);
         ctx.vibrate();
-        delay = ctx.reduced ? 600 : 1500;
+        delay = ctx.reduced ? 1200 : 3000; // twice as long as before (the user could not read it)
         break;
       case 'TURN_ENDED':
         view.banner = null;

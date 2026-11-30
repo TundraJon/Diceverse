@@ -355,7 +355,7 @@ body.fast .cover { transition: none; }
 /* Pirate Plunder: the tile row, the kept and rolled trays */
 .pkwrap { justify-content: flex-start; gap: 10px; }
 .pkstage { position: relative; width: 100%; }
-.pkstage .banner { top: 50%; left: 50%; transform: translate(-50%, -50%); white-space: nowrap; z-index: 4; }
+.pkstage .banner { top: 50%; left: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 92%; box-sizing: border-box; white-space: normal; text-align: center; line-height: 1.3; z-index: 4; } /* a long Rough seas banner wraps */
 .pkrow { display: grid; grid-template-columns: repeat(var(--cols, 8), 1fr); gap: 4px; width: 100%; }
 .pk { aspect-ratio: 5 / 6.4; border-radius: 7px; background: linear-gradient(160deg, #ffffff, #e6ebef); color: #1f2937; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; box-shadow: 0 1px 3px rgba(0,0,0,0.5); min-width: 0; }
 .pk b { font-size: clamp(16.8px, 5.32vw, 21px); line-height: 1; }
