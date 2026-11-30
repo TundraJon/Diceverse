@@ -231,7 +231,13 @@ export const diveView = {
         const cr = cell.getBoundingClientRect();
         const cy = cr.top + cr.height / 2;
         const w = el('span', 'dvsink');
-        w.style.left = `${cr.left + cr.width / 2 - pr.left + k * 10}px`;
+        const dw = cr.width * 1.2; // the same width as a diver in its cell (the normal diver is 120 % of the cell wide)
+        const dh = (dw * 600) / 720;
+        w.style.width = `${dw}px`;
+        w.style.height = `${dh}px`;
+        w.style.margin = `${-dh / 2}px 0 0 ${-dw / 2}px`;
+        w.style.setProperty('--s', String(dw / 84)); // the bubbles scale with the picture (they were made for 84 px)
+        w.style.left = `${cr.left + cr.width / 2 - pr.left + k * Math.max(4, cr.width / 4)}px`;
         w.style.top = `${cy - pr.top}px`;
         w.style.setProperty('--drop', `${Math.max(26, last.top + last.height / 2 - cy)}px`);
         w.style.setProperty('--gear', colorOf(view, i));
