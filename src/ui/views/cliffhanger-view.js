@@ -185,7 +185,7 @@ export const cliffhangerView = {
             const fig = figure('fall', colorOf(view, view.current));
             const idx = view.fall.indexOf(lost);
             fig.style.setProperty('--drop', `calc((var(--d) + 3px) * ${Math.max(0, step - Math.max(lost.from, 1))})`);
-            fig.style.animationDelay = `${idx * 120 - Math.max(0, performance.now() - view.fallAt)}ms`;
+            fig.style.animationDelay = `${idx * 120 * (parseFloat(document.documentElement.style.getPropertyValue('--rp')) || 1) - Math.max(0, performance.now() - view.fallAt)}ms`; // (the Result pause setting stretches the fall and the gaps between climbers)
             d.appendChild(fig);
           } else d.appendChild(figure('climb', colorOf(view, view.current), 'live'));
         }

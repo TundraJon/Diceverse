@@ -30,8 +30,10 @@ const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-m
 
 /* ---------- settings (per-game house rules; migrates the old Pig-only layout) ---------- */
 const TEXT_SIZES = [['normal', 'Normal'], ['large', 'Large'], ['larger', 'Larger']];
+// Result pause: how much longer the pauses after a roll or a result last (every presentation delay is multiplied; the Cliffhanger fall animation follows through --rp).
+const PAUSES = [['normal', 'Normal', 1], ['slower', 'Slower', 1.5], ['slowest', 'Slowest', 2]];
 function loadAllSettings() {
-  const s = Object.assign({ game: 'pig', mode: 'bots', players: 3, preset: 'balanced', house: {}, name: 'You', avatar: DEFAULT_AVATAR, color: 'blue', textSize: 'normal' }, loadSettings() || {});
+  const s = Object.assign({ game: 'pig', mode: 'bots', players: 3, preset: 'balanced', house: {}, name: 'You', avatar: DEFAULT_AVATAR, color: 'blue', textSize: 'normal', pause: 'normal' }, loadSettings() || {});
   s.name = cleanName(s.name); // empty means "You"
   s.avatar = cleanAvatar(s.avatar);
   s.color = cleanColor(s.color);
@@ -39,6 +41,7 @@ function loadAllSettings() {
   s.youPlay = s.youPlay !== false; // whether you are one of the players in Pass & Play
   s.order = cleanOrder(s.order, s.roster); // the seating order of everybody (the first one starts)
   if (!TEXT_SIZES.some(([k]) => k === s.textSize)) s.textSize = 'normal';
+  if (!PAUSES.some(([k]) => k === s.pause)) s.pause = 'normal';
   if (s.house && 'target' in s.house && !s.house.pig) s.house = { pig: s.house }; // old flat layout was Pig's
   if (!GAMES[s.game]) s.game = 'pig';
   GAME_ORDER.forEach((id) => {
@@ -50,6 +53,9 @@ function loadAllSettings() {
 let settings = loadAllSettings();
 const applyTextSize = () => { document.documentElement.dataset.text = settings.textSize; }; // the CSS scales every rem size from this
 applyTextSize();
+const pauseFactor = () => (PAUSES.find(([k]) => k === settings.pause) || PAUSES[0])[2];
+const applyPause = () => { document.documentElement.style.setProperty('--rp', String(pauseFactor())); }; // CSS animations that show a result use this too
+applyPause();
 const persistSettings = () => writeSettings(settings);
 
 let G = null; // active game: { id, mod, view }
@@ -794,9 +800,29 @@ function openSettings() {
     tsRow.append(tsLabel, tsSeg);
     sheet.appendChild(tsRow);
 
+    // Result pause: Normal, Slower (x1.5) or Slowest (x2): the pauses after a roll or a result last longer, in every game
+    const rpRow = el('div', 'setrow tsrow rprow');
+    const rpLabel = el('label', null, 'Result pause:');
+    rpLabel.id = 'rplabel';
+    const rpSeg = el('div', 'avseg');
+    rpSeg.setAttribute('role', 'group');
+    rpSeg.setAttribute('aria-labelledby', 'rplabel');
+    const rpBtns = [];
+    PAUSES.forEach(([key, label]) => {
+      const b = el('button', 'avsegbtn', label);
+      b.type = 'button';
+      b.setAttribute('aria-label', `Result pause: ${label}`);
+      b.addEventListener('click', () => { settings.pause = key; persistSettings(); applyPause(); refresh(); });
+      rpBtns.push([b, key]);
+      rpSeg.appendChild(b);
+    });
+    rpRow.append(rpLabel, rpSeg);
+    sheet.appendChild(rpRow);
+
     const refresh = () => {
       block.refresh();
       tsBtns.forEach(([b, key]) => b.setAttribute('aria-pressed', String(settings.textSize === key)));
+      rpBtns.forEach(([b, key]) => b.setAttribute('aria-pressed', String(settings.pause === key)));
     };
     const clearAll = el('button', 'secondary clearall');
     const refreshClear = () => {
@@ -1012,7 +1038,7 @@ function present(events, i, done) {
   moods.onEvent(events[i], G.id, view);
   render(tumble);
   // `after` is a screen-reader announcement that must not be spoken before the dice have settled
-  sched.after(delay, () => { if (after) announce(after); present(events, i + 1, done); });
+  sched.after(delay * pauseFactor(), () => { if (after) announce(after); present(events, i + 1, done); }); // the Result pause setting lengthens every pause (never shortens one)
 }
 
 
