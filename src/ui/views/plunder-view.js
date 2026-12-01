@@ -27,6 +27,12 @@ const el = (tag, cls, text) => {
 const faceName = (f, n) => (f === MAP ? (n === 1 ? 'map' : 'maps') : `${f}${n === 1 ? '' : 's'}`);
 const faceShort = (f) => (f === MAP ? THEME.map : `${f}s`);
 const coinsOfStack = (stack) => stack.reduce((a, n) => a + coinsOf(n), 0);
+// What a tile shows: its number and one coin picture per coin (used by the sea tiles, the stacks under the players and the flying copies).
+const tileFace = (n) => {
+  const cg = el('span', 'g' + coinsOf(n));
+  for (let k = 0; k < coinsOf(n); k++) cg.appendChild(el('i', null, THEME.coin));
+  return [el('b', null, String(n)), cg];
+};
 
 export const plunderView = {
   title: THEME.title,
@@ -73,6 +79,7 @@ export const plunderView = {
       pick: null,
       viewed: prev ? prev.viewed : null,
       banner: null,
+      fly: null, // { kind: 'take' | 'steal' | 'rough', ..., at } while a card flies (Build Log 117)
     };
   },
 
@@ -121,7 +128,31 @@ export const plunderView = {
       const show = () => { view.viewed = view.viewed === i ? null : i; this.render(ui, view, session, ctx); };
       chip.addEventListener('click', show);
       chip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
-      ui.chips.appendChild(chip);
+      const wrap = el('div', 'pkplayer');
+      wrap.appendChild(chip);
+      // the player's stack of tiles under the name: the top tile face up, thin edges behind it for the others
+      const stk = el('div', 'pkstack');
+      const cw = el('div', 'pkcardwrap');
+      for (let k = Math.min(3, Math.max(0, stack.length - 1)); k >= 1; k--) {
+        const edge = el('i', 'pkedge');
+        edge.style.transform = `translate(${k * 3}px, ${k * 2}px)`;
+        cw.appendChild(edge);
+      }
+      const card = el('div', 'pkcard' + (top === null ? ' empty' : ''));
+      card.dataset.stackTop = String(i);
+      if (top !== null) {
+        card.dataset.tile = String(top);
+        tileFace(top).forEach((k) => card.appendChild(k));
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `${s.name}'s top tile ${top}, ${coinsOf(top)} coin${coinsOf(top) === 1 ? '' : 's'}. ${stack.length} tile${stack.length === 1 ? '' : 's'}. Show their tiles`);
+        card.tabIndex = 0;
+      } else card.setAttribute('aria-hidden', 'true');
+      cw.appendChild(card);
+      stk.appendChild(cw);
+      if (stack.length > 1) stk.appendChild(el('span', 'pkcount', `\u00D7${stack.length}`));
+      wrap.appendChild(stk);
+      card.addEventListener('click', () => { if (card.classList.contains('opt')) view.pick = Number(card.dataset.tile); else view.viewed = view.viewed === i ? null : i; this.render(ui, view, session, ctx); });
+      ui.chips.appendChild(wrap);
     });
     ui.stackp.hidden = view.viewed === null;
     ui.stackp.innerHTML = '';
@@ -155,6 +186,15 @@ export const plunderView = {
     const stealOpt = opts.find((x) => x.from !== 'mid') || null;
     if (!opts.some((x) => x.tile === view.pick)) view.pick = midOpts.length ? midOpts[midOpts.length - 1].tile : stealOpt ? stealOpt.tile : null;
     const chosen = opts.find((x) => x.tile === view.pick) || null;
+    // a steal on offer: the top card of the player who can be robbed pulses (tap it to choose it)
+    if (stealOpt) {
+      const sc = ui.chips.querySelector(`.pkcard[data-stack-top="${stealOpt.from}"]`);
+      if (sc && sc.dataset.tile) {
+        sc.classList.add('opt');
+        if (chosen && chosen.tile === stealOpt.tile) sc.classList.add('hot');
+        sc.appendChild(el('em', 'pktag', 'STEAL'));
+      }
+    }
 
     // the tile row
     const nums = tileNumbers(o.tiles);
@@ -165,13 +205,15 @@ export const plunderView = {
       const isOpt = sv === 'mid' && midOpts.some((x) => x.tile === n);
       const tile = el('div', 'pk' + (sv === 'down' ? ' down' : sv === 'mid' ? '' : ' gone') + (isOpt ? ' opt' : '') + (chosen && chosen.tile === n ? ' hot' : ''));
       if (sv === 'mid') {
-        tile.append(el('b', null, String(n)), (() => { const cg = el('span', 'g' + coinsOf(n)); for (let k = 0; k < coinsOf(n); k++) cg.appendChild(el('i', null, THEME.coin)); return cg; })());
+        tileFace(n).forEach((k) => tile.appendChild(k));
         tile.setAttribute('role', isOpt ? 'button' : 'img');
         tile.setAttribute('aria-label', `Tile ${n}, ${coinsOf(n)} coin${coinsOf(n) === 1 ? '' : 's'}${isOpt ? ', you can take it' : ''}`);
         if (isOpt) { tile.tabIndex = 0; tile.addEventListener('click', () => { view.pick = n; this.render(ui, view, session, ctx); }); }
       } else tile.setAttribute('aria-hidden', 'true');
+      tile.dataset.tile = String(n);
       ui.tiles.appendChild(tile);
     });
+    this.drawFlight(ui, view, ctx);
     ui.banner.hidden = !view.banner;
     ui.banner.textContent = view.banner ? view.banner.text : '';
     ui.banner.className = 'banner' + (view.banner && view.banner.good ? ' hot' : '');
@@ -254,6 +296,64 @@ export const plunderView = {
     }
   },
 
+  // The cards that fly (Build Log 117): a tile taken from the sea flies to the taker's stack, a stolen tile flies from the victim's stack to the thief's, and in Rough seas the
+  // lost tile flips face down in the sea and the player's top card flies back into the sea. The places are measured from the real elements; the destination is hidden
+  // until the copy lands (CSS animation), and a redraw during a flight goes on from where it was (negative animation-delay).
+  drawFlight(ui, view, ctx) {
+    const f = view.fly;
+    if (!f) return;
+    const rp = parseFloat(document.documentElement.style.getPropertyValue('--rp')) || 1;
+    const elapsed = Math.max(0, performance.now() - f.at);
+    const stackOf = (seat) => ui.chips.querySelector(`.pkcard[data-stack-top="${seat}"]`);
+    const seaOf = (n) => ui.tiles.querySelector(`.pk[data-tile="${n}"]`);
+    const base = ui.table.getBoundingClientRect();
+    const fly = (n, src, dst, delayS, durS) => { // a copy of tile n flies from src to dst, and dst stays hidden until it lands
+      if (!src || !dst) return;
+      dst.style.setProperty('--fdelay', `${delayS * rp * 1000 - elapsed}ms`);
+      dst.style.setProperty('--fdur', `${durS * rp}s`);
+      dst.classList.add('landing');
+      if (ctx.reduced) { dst.classList.add('landing-reduced'); return; } // reduced motion: no flight, the card just appears
+      const a = src.getBoundingClientRect();
+      const b = dst.getBoundingClientRect();
+      const copy = el('div', 'pkfly pk');
+      tileFace(n).forEach((k) => copy.appendChild(k));
+      copy.style.left = `${a.left - base.left}px`;
+      copy.style.top = `${a.top - base.top}px`;
+      copy.style.width = `${a.width}px`;
+      copy.style.height = `${a.height}px`;
+      copy.style.setProperty('--dx', `${b.left - a.left}px`);
+      copy.style.setProperty('--dy', `${b.top - a.top}px`);
+      copy.style.setProperty('--sx', String(b.width / a.width));
+      copy.style.setProperty('--sy', String(b.height / a.height));
+      copy.style.setProperty('--fdelay', `${delayS * rp * 1000 - elapsed}ms`);
+      copy.style.setProperty('--fdur', `${durS * rp}s`);
+      copy.setAttribute('aria-hidden', 'true');
+      ui.table.appendChild(copy);
+    };
+    if (f.kind === 'take') fly(f.tile, seaOf(f.tile), stackOf(f.seat), 0, 0.8);
+    else if (f.kind === 'steal') fly(f.tile, stackOf(f.from), stackOf(f.seat), 0, 0.8);
+    else if (f.kind === 'rough') {
+      if (f.turned !== null) {
+        const t = seaOf(f.turned);
+        if (t && !ctx.reduced) {
+          const front = el('div', 'pkfront');
+          tileFace(f.turned).forEach((k) => front.appendChild(k));
+          front.style.setProperty('--fdelay', `${-elapsed}ms`);
+          front.style.setProperty('--fdur', `${0.7 * rp}s`);
+          t.appendChild(front);
+          t.classList.add('flip');
+          t.style.setProperty('--fdelay', `${-elapsed}ms`);
+          t.style.setProperty('--fdur', `${0.7 * rp}s`);
+        }
+      }
+      if (f.returned !== null) {
+        fly(f.returned, stackOf(f.seat), seaOf(f.returned), ctx.reduced ? 0 : 0.7, 0.8);
+        const back = seaOf(f.returned);
+        if (back) back.classList.add('back');
+      }
+    }
+  },
+
   reduce(view, ev, ctx) {
     const name = (s) => view.seats[s].name;
     let delay = 0;
@@ -289,7 +389,8 @@ export const plunderView = {
         else if (ev.amount >= 4) view.banner = { text: THEME.treasure, good: true };
         ctx.log(`${name(ev.seat)} took tile ${ev.tile}${ev.from !== 'mid' ? ` from ${name(ev.from)}` : ''}`);
         ctx.announce(`${name(ev.seat)} took tile ${ev.tile}${ev.from !== 'mid' ? ` from ${name(ev.from)}` : ''}`);
-        delay = view.banner ? (ctx.reduced ? 500 : 1100) : 600;
+        view.fly = { kind: ev.from === 'mid' ? 'take' : 'steal', tile: ev.tile, seat: ev.seat, from: ev.from, at: performance.now() }; // the card flies (see drawFlight)
+        delay = view.banner ? (ctx.reduced ? 500 : 1100) : ctx.reduced ? 300 : 900;
         break;
       case 'BUSTED':
         if (ev.turned !== null) view.tiles[ev.turned] = 'down';
@@ -304,11 +405,13 @@ export const plunderView = {
           ctx.announce(`${who} failed to take a tile.${parts.length ? ` ${parts.join(' ')}` : ''}`);
         }
         ctx.log(`${name(ev.seat)} failed${ev.turned !== null ? `: tile ${ev.turned} is lost` : ''}${ev.returned !== null ? `, tile ${ev.returned} goes back` : ''}`);
+        view.fly = { kind: 'rough', turned: ev.turned, returned: ev.returned, seat: ev.seat, at: performance.now() };
         ctx.vibrate();
         delay = ctx.reduced ? 1200 : 3000; // twice as long as before (the user could not read it)
         break;
       case 'TURN_ENDED':
         view.banner = null;
+        view.fly = null;
         view.seats[ev.seat].turns += 1;
         break;
       case 'TURN_STARTED':
