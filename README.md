@@ -21,6 +21,9 @@ _Empty — nothing queued right now._
 
 ## Build Planner
 
+### Planner 29 — Pirate Plunder scrolls more on small screens since the card stacks (the user decided to keep it, 2026-12-02)
+Measured in Build Log 117: no change at 390x844; at 360x740 with 3 or 4 players +31 to +92 px of scroll (Normal to Larger text); at 320x640 with 3 or 4 players 120 to 178 px (24 to 60 px before). The ROLL and action buttons stay pinned on screen. Option not taken: smaller cards, or the card beside the name instead of under it, on small screens. Do not raise this again unless the user asks.
+
 ### Planner 28 — Delete all the Farkle code (Farkle was taken off the menu in Build Log 111; the user asked for this note, 2026-11-26; not authorized to build)
 The game no longer loads, but its files are still in the project. To remove it completely, in one build:
 - Delete `src/games/farkle.js`, `src/ui/views/farkle-view.js`, `docs/farkle-rules-sheet.png`.
