@@ -16,7 +16,7 @@ export const GEOM = {
   die: { x: 93.7, y: 511.7, s: 52 },
   cargo: [{ x: 328, y: 484, s: 52 }, { x: 386, y: 484, s: 52 }, { x: 444, y: 484, s: 52 }],
   // The words and numbers laid over the picture by the view as ordinary text (centre points in the same 800 x 680 units).
-  labels: { sign: { x: 385, y: 603 }, badges: null, skips: { captain: { x: 198, y: 452 }, crew: { x: 630, y: 428 } } }, // no number badges: a faint die behind each figure shows the number, and the X sits on it (as on the starship)
+  labels: { sign: { x: 385, y: 603 }, badges: null, skips: { captain: { x: 198, y: 490 }, crew: { x: 630, y: 516 } } }, // no number badges: a faint die behind each figure shows the number, and the X sits on it; each die stands on its figure's feet line (the captain's at y = 516, the crew's at 542.5)
 };
 
 const S = 0.15; // the captain and the two pirates (one drawing) share this scale
@@ -33,10 +33,10 @@ export function galleonSvg(st) {
   return `<svg viewBox="0 0 800 680" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>${DEFS}</defs>`
     + `<g class="${has('ship') ? (st.fresh.includes('ship') ? 'unghost' : '') : 'ghost'}">`
     + SHIP_A
-    + hintDie(604, 402, 52, 4, hintOp)
+    + hintDie(604, 490, 52, 4, hintOp)
     + `<g transform="${CREW_T}"><g class="${fig('crew')}">${CREW}</g></g>`
     + SHIP_B
-    + hintDie(172, 426, 52, 5, hintOp)
+    + hintDie(172, 464, 52, 5, hintOp)
     + `<g transform="${CAP}"><g class="${fig('captain')}">${CAPTAIN}</g></g>`
     + '</g>'
     + WATER

@@ -195,12 +195,13 @@ export const shipView = {
       e.style.left = `${((pos.x - vb.x) / vb.w * 100).toFixed(3)}%`;
       e.style.top = `${((pos.y - vb.y) / vb.h * 100).toFixed(3)}%`;
       ui.deck.appendChild(e);
+      return e;
     };
     putLabel('scsign', lab.sign, showTotal ? `CARGO = ${view.cargoTotal}` : 'CARGO');
     ['crew', 'captain'].forEach((role) => {
       const skipped = !need.includes(role);
       if (lab.badges) putLabel(`scbadge${skipped ? ' skip' : ''}`, lab.badges[role], String(lab.badges[role].n));
-      if (skipped) putLabel('scskip', lab.skips[role], '\u2715'); // an X for a crew member that is not needed (the screen-reader label of the deck still says "not needed")
+      if (skipped) { const xe = putLabel('scskip', lab.skips[role], '\u2715'); if (lab.xScale) xe.style.fontSize = `${(1.15 * lab.xScale).toFixed(3)}rem`; } // an X for a crew member that is not needed (the screen-reader label of the deck still says "not needed")
     });
     const n = cargoSize(view.crew);
     const slots = skin.geom.cargoFor ? skin.geom.cargoFor(n) : skin.geom.cargo; // the starship uses the right two squares for two cargo dice

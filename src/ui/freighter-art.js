@@ -17,7 +17,7 @@ export const CONTAINERS = [{ x: 258, y: 167 }, { x: 326, y: 167 }, { x: 394, y: 
 export const GEOM = { vb: VB, die: { ...WHEELHOUSE, s: SQ }, cargo: CONTAINERS.map((c) => ({ ...c, s: SQ })),
   // The words and numbers drawn over the picture, laid over it by the view as ordinary text (readable at any screen size): the cargo sign, the number
   // badges and the NOT NEEDED labels, as centre points in the same 600 x 415 units.
-  labels: { sign: { x: 285, y: 282 }, badges: null, skips: { captain: { x: 126.6, y: 209 }, crew: { x: 154.6, y: 19 } } }, // no number badges: a faint die behind each figure shows the number (as on the starship); the X sits on the crew figure
+  labels: { sign: { x: 285, y: 282 }, badges: null, skips: { captain: { x: 126.6, y: 209 }, crew: { x: 145, y: 19 } } }, // no number badges: a faint die behind each figure shows the number (as on the starship); the crew's die and X are centred on the crow's nest (x = 145; the crew figure stands at 154.6)
 };
 
 const CAP_S = 56 / 480; // the captain, 56 units tall, fits inside the helm square under the deck line
@@ -36,7 +36,7 @@ export function freighterSvg(st) {
     + `<path d="${WAVE} L570,316 L570,350 L30,350 Z" fill="#25D5DF"/>`
     + `<g class="${has('ship') ? (st.fresh.includes('ship') ? 'unghost' : '') : 'ghost'}">` // before the 6 is set aside the whole ship is semi-transparent (not the water)
     + FREIGHTER
-    + hintDie(136.6, 1, 36, 4, hintOp)
+    + hintDie(127, 1, 36, 4, hintOp)
     + `<g transform="${CREW_T}"><g class="${fig('crew')}"><clipPath id="frcrewclip"><rect x="0" y="0" width="280" height="285"/></clipPath><g clip-path="url(#frcrewclip)">${CREW}</g></g></g>`
     + '<path d="M125,28 L165,28 L160,44 L130,44 Z" fill="#B9824A" stroke="#000" stroke-width="6" stroke-linejoin="round"/><path d="M137,30 L138,42 M145,30 L145,42 M153,30 L152,42" stroke="#000" stroke-width="3" fill="none"/>'
     + hintDie(103.6, 182, 46, 5, hintOp)
