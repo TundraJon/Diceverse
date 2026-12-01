@@ -13,7 +13,7 @@ const CREW = `<g id="legs"><path class="sw-uniform-black sw-ink" d="M 134,394L 2
 // (the right one stays where it was; Full crew uses the right two).
 const CARGO = [{ x: 284, y: 154, s: 68 }, { x: 352, y: 154, s: 68 }, { x: 420, y: 154, s: 68 }];
 export const GEOM = {
-  vb: { x: 0, y: 0, w: 1000, h: 260 },
+  vb: { x: 250, y: 0, w: 750, h: 260 }, // the picture starts at x = 250: the long bow on the left is cut off and the rest fills the width (about 1.33 times bigger)
   die: { x: 792, y: 32, s: 66 },
   cargo: CARGO,
   cargoFor: (n) => (n === 2 ? [CARGO[1], CARGO[2]] : CARGO),
@@ -35,7 +35,7 @@ export function starshipSvg(st) {
   const skip = (k) => !st.need.includes(k);
   const fig = (k) => `fig ${has(k) ? 'in' : skip(k) ? 'skip' : 'out'}${st.fresh.includes(k) ? ' pop' : ''}`;
   const g = has('ship') ? (st.fresh.includes('ship') ? 'unghost' : '') : 'ghost'; // before the 6 is set aside the ship and the figures are semi-transparent
-  return `<svg viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>${DEFS}</defs>`
+  return `<svg viewBox="${GEOM.vb.x} ${GEOM.vb.y} ${GEOM.vb.w} ${GEOM.vb.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>${DEFS}</defs>`
     + `<g class="${g}">${SHIP}</g>`
     + hint(574, 36, 4) + hint(679, 36, 5)
     + `<g class="${g}"><g transform="${CREW_T}"><g class="${fig('crew')}">${CREW}</g></g><g transform="${CAP_T}"><g class="${fig('captain')}">${CAPTAIN}</g></g></g>`
