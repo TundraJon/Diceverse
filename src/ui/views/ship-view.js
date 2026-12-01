@@ -187,7 +187,7 @@ export const shipView = {
       return e;
     };
     if (view.locked.ship) place(`scsq${fresh.includes('ship') ? ' pop' : ''}`, skin.geom.die).appendChild(flatDie(SLOT_VALUE.ship, false));
-    // the words and numbers over the picture are ordinary text (so they stay readable at any screen size): the cargo sign, the number badges and NOT NEEDED
+    // the words and numbers over the picture are ordinary text (so they stay readable at any screen size): the cargo sign, the number badges and the X on a crew member that is not needed
     const lab = skin.geom.labels;
     const ghostCls = view.locked.ship ? (fresh.includes('ship') ? ' unghost' : '') : ' ghost';
     const putLabel = (cls, pos, text) => {
@@ -200,7 +200,7 @@ export const shipView = {
     ['crew', 'captain'].forEach((role) => {
       const skipped = !need.includes(role);
       if (lab.badges) putLabel(`scbadge${skipped ? ' skip' : ''}`, lab.badges[role], String(lab.badges[role].n));
-      if (skipped) putLabel('scskip', lab.skips[role], 'NOT NEEDED');
+      if (skipped) putLabel('scskip', lab.skips[role], '\u2715'); // an X for a crew member that is not needed (the screen-reader label of the deck still says "not needed")
     });
     const n = cargoSize(view.crew);
     const slots = skin.geom.cargoFor ? skin.geom.cargoFor(n) : skin.geom.cargo; // the starship uses the right two squares for two cargo dice
