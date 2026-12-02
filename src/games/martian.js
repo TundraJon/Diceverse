@@ -49,6 +49,11 @@ export const meta = {
       options: [{ value: 'keep', label: 'Keep what you have' }, { value: 'zero', label: 'Score nothing' }],
       default: 'keep',
       hint: () => 'Stranded is a roll with dice that you cannot set aside (a roll of only tanks does not count). Keep what you have: the turn ends and scores what you set aside before. Score nothing: the turn scores 0 (Collect mode: adds nothing).',
+    },    {
+      key: 'faces', label: 'Faces',
+      options: [{ value: 'pictures', label: 'Pictures' }, { value: 'emoji', label: 'Emoji' }],
+      default: 'pictures',
+      hint: () => 'Pictures: the aliens\' own pictures. Emoji: 🛸 death ray, 🐮 cow, 👤 human, 🐔 chicken and a tank picture (a temporary choice).',
     },
   ],
 };

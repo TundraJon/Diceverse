@@ -69,6 +69,7 @@ export const martianView = {
      'Solo: reach the target in as few turns as you can.']
       .forEach((t) => sheet.appendChild(el('p', null, t)));
     if (options && options.stranded === 'zero') sheet.appendChild(el('p', null, 'House rule, Stranded: if you roll dice that you cannot set aside, the turn scores nothing (in Collect mode it adds nothing). A roll of only tanks is not stranded.'));
+    if (options && options.faces === 'emoji') sheet.appendChild(el('p', null, 'House rule, Emoji faces: the dice and counters show emoji (a death ray is a flying saucer) and a tank picture instead of the aliens\' pictures. The rules are the same.'));
     if (options && options.goal === 'collect') sheet.appendChild(el('p', null, `House rule, Collect: there are no points. A turn that is not a bust adds the cows, chickens and humans you set aside to your counts. The first player with ${options.each} of each wins (everyone gets the same number of turns; a tie is settled by the Death Ray Duel).`));
   },
 
@@ -76,7 +77,7 @@ export const martianView = {
   resultLine(r, options) {
     if (options.goal !== 'collect' || !r.got) return null;
     const one = (n, t) => `${n} ${n === 1 ? NAMES[t] : PLURAL[t]}`;
-    const box = el('span', 'mdres');
+    const box = el('span', 'mdres' + (options.faces === 'emoji' ? ' mdemoji' : ''));
     box.setAttribute('role', 'img');
     box.setAttribute('aria-label', `${one(r.got.chicken, 'chicken')}, ${one(r.got.cow, 'cow')}, ${one(r.got.human, 'human')}, ${r.turns} turns`);
     ['chicken', 'cow', 'human'].forEach((t) => {
@@ -92,7 +93,7 @@ export const martianView = {
   },
 
   summary(h) {
-    return `${h.goal === 'collect' ? `Collect ${h.each} of each` : `Target ${h.target}`}${h.stranded === 'zero' ? ' \u00B7 stranded scores nothing' : ''}`;
+    return `${h.goal === 'collect' ? `Collect ${h.each} of each` : `Target ${h.target}`}${h.stranded === 'zero' ? ' \u00B7 stranded scores nothing' : ''}${h.faces === 'emoji' ? ' \u00B7 emoji faces' : ''}`;
   },
 
   init(session) {
@@ -109,6 +110,7 @@ export const martianView = {
       target: st.options.target,
       collect: st.options.goal === 'collect',
       stranded: st.options.stranded === 'zero',
+      faces: st.options.faces === 'emoji' ? 'emoji' : 'pictures',
       each: st.options.each,
       phase: st.winner !== null ? 'over' : st.duel ? 'duel' : t.phase,
       kept: { ...t.kept },
@@ -142,6 +144,8 @@ export const martianView = {
     const cur = view.seats[view.current];
     if (view.collect) renderGoalChips(ui.scores, view, view.turnPoints > 0 ? addText(view.kept) : '');
     else renderScoreStrip(ui.scores, view.seats, view.current, view.turnPoints, undefined, { target: view.target });
+    ui.table.classList.toggle('mdemoji', view.faces === 'emoji'); // the Emoji faces house rule: the pictures are replaced by emoji (CSS in martian-art.js)
+    ui.scores.classList.toggle('mdemoji', view.faces === 'emoji');
     const duel = !!view.duel; // (the game state is already over while the last banners show, so this does not look at `over`)
     const human = !over && !cur.isBot && !ctx.busy;
 
