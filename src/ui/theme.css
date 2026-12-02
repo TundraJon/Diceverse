@@ -545,7 +545,7 @@ body.fast .cover { transition: none; }
 .scdeck .ghost { opacity: 0.35; }
 .scdeck .unghost { animation: scunghost 0.35s ease-out; }
 .scdeck .fig { transform-box: fill-box; transform-origin: 50% 100%; }
-.scdeck .fig.out { opacity: 0.28; }
+.scdeck .fig.out { opacity: 0; } /* a crew member that is needed and not yet rolled shows only its faint die, not a faint figure over it */
 .scdeck .fig.skip { opacity: 0.2; }
 .scdeck .fig.pop { animation: scpop 0.35s ease-out; }
 .scdeck .bdg.skip { opacity: 0.3; }

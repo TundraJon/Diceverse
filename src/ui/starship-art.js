@@ -14,23 +14,28 @@ const CREW = `<g id="legs"><path class="sw-uniform-black sw-ink" d="M 134,394L 2
 const K = 1.16;
 // Where the dice go (units of the picture): the ship die on the saucer, three cargo squares under the engineering hull, touching each other like the cargo of the other ships
 // (the right one keeps its right edge at 488; Full crew uses the right two).
-const CARGO = [{ x: 251.3, y: 178.7, s: 78.9 }, { x: 330.2, y: 178.7, s: 78.9 }, { x: 409.1, y: 178.7, s: 78.9 }];
+// The cargo squares are 10 % smaller (71 units), the right-most one's right edge is at 509 (10 px, about 21 units, right of where it was) and the other two touch it.
+const cargoSquares = (n) => (n === 2 ? [CARGO[1], CARGO[2]] : CARGO);
+const CARGO = [{ x: 296, y: 182.6, s: 71 }, { x: 367, y: 182.6, s: 71 }, { x: 438, y: 182.6, s: 71 }];
 export const GEOM = {
   vb: { x: 250, y: -108.2, w: 750, h: 518 }, // starts at x = 250 (the long bow is cut off); the ship is 260 x K = 301.6 units tall, with 108.2 units of stars above and below
-  die: { x: 786.7, y: 37.1, s: 76.6 },
+  die: { x: 790.6, y: 41, s: 68.9 }, // 10 % smaller than before, the same centre
   cargo: CARGO,
-  cargoFor: (n) => (n === 2 ? [CARGO[1], CARGO[2]] : CARGO),
+  cargoFor: (n) => cargoSquares(n),
   // The words laid over the picture by the view as ordinary text (centre points in the same 1000 x 260 units). This look has no number badges.
-  labels: { sign: { x: 760, y: 269.1 }, badges: null, skips: { captain: { x: 711, y: 83.5 }, crew: { x: 606, y: 83.5 } }, xScale: K },
+  // the CARGO sign is centred under the cargo squares that are in use (two with Full crew, three otherwise), 36 units below them, so the sign clears the dice even at the largest text size
+  labels: { sign: { x: 438, y: 290 }, signFor: (n) => ({ x: (cargoSquares(n)[0].x + CARGO[2].x + 71) / 2, y: 290 }), badges: null, skips: { captain: { x: 711, y: 83.5 }, crew: { x: 606, y: 83.5 } }, xScale: K },
 };
 
 // The crew and the captain share one scale and one floor line (their feet at y = 103), inside the saucer; the crew's spot is the thinnest part of it.
 const S = ((103 - 35) / 922) * K; // (the feet are at y = 103 x K in the stretched ship)
 const CAP_T = `translate(${(711 - 180 * S).toFixed(2)},${(103 * K - 946 * S).toFixed(2)}) scale(${S.toFixed(4)})`;
-const CREW_T = `translate(${(606 - 210 * S).toFixed(2)},${(103 * K - 940 * S).toFixed(2)}) scale(${S.toFixed(4)})`;
+// The crew drawing is narrower than the captain's (228 against 306 units at the same height), so it is stretched sideways by 306 / 228 to be as wide as the captain.
+const CREW_FX = 306 / 228;
+const CREW_T = `translate(${(606 - 210 * S * CREW_FX).toFixed(2)},${(103 * K - 940 * S).toFixed(2)}) scale(${(S * CREW_FX).toFixed(4)},${S.toFixed(4)})`;
 
 // A faint flat die drawn behind a figure to show what belongs there.
-const hint = (x, y, v) => flatDieSvg(v).replace('<svg viewBox="0 0 68 68" aria-hidden="true">', `<svg x="${x}" y="${y}" width="${(64 * K).toFixed(1)}" height="${(64 * K).toFixed(1)}" viewBox="0 0 68 68" opacity="0.1">`);
+const hint = (x, y, v) => flatDieSvg(v).replace('<svg viewBox="0 0 68 68" aria-hidden="true">', `<svg x="${x}" y="${y}" width="${(64 * K * 0.9).toFixed(1)}" height="${(64 * K * 0.9).toFixed(1)}" viewBox="0 0 68 68" opacity="0.18">`); // 10 % smaller than the figure's square, and a little less faint (was 0.1)
 
 // st: { locked: {ship,captain,crew}, need: [roles the voyage needs], fresh: [roles that just arrived], total: number | null } (as for freighterSvg)
 export function starshipSvg(st) {
@@ -40,7 +45,7 @@ export function starshipSvg(st) {
   const g = has('ship') ? (st.fresh.includes('ship') ? 'unghost' : '') : 'ghost'; // before the 6 is set aside the ship and the figures are semi-transparent
   return `<svg viewBox="${GEOM.vb.x} ${GEOM.vb.y} ${GEOM.vb.w} ${GEOM.vb.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>${DEFS}</defs>`
     + `<g class="${g}"><g transform="scale(1 ${K})">${SHIP}</g></g>`
-    + hint(568.9, 41.8, 4) + hint(673.9, 41.8, 5)
+    + (!has('crew') && !skip('crew') ? hint(572.6, 45.5, 4) : '') + (!has('captain') && !skip('captain') ? hint(677.6, 45.5, 5) : '') // the faint die shows only while the crew member is needed and not yet rolled
     + `<g class="${g}"><g transform="${CREW_T}"><g class="${fig('crew')}">${CREW}</g></g><g transform="${CAP_T}"><g class="${fig('captain')}">${CAPTAIN}</g></g></g>`
     + '</svg>';
 }

@@ -31,15 +31,16 @@ export function freighterSvg(st) {
   const has = (k) => st.locked[k];
   const skip = (k) => !st.need.includes(k);
   const fig = (k) => `fig ${has(k) ? 'in' : skip(k) ? 'skip' : 'out'}${st.fresh.includes(k) ? ' pop' : ''}`;
-  const hintOp = has('ship') ? 0.1 : 0.1 / 0.35; // the faint dice show at the same strength whether or not the ship is faded (the faded ship group is 35 % opaque)
+  const hintOp = has('ship') ? 0.18 : 0.18 / 0.35; // the faint dice show at the same strength (0.18) whether or not the ship is faded (the faded ship group is 35 % opaque)
+  const showHint = (k) => !has(k) && !skip(k); // a faint die only while that crew member is needed and not yet rolled
   return `<svg viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">`
     + `<path d="${WAVE} L570,316 L570,350 L30,350 Z" fill="#25D5DF"/>`
     + `<g class="${has('ship') ? (st.fresh.includes('ship') ? 'unghost' : '') : 'ghost'}">` // before the 6 is set aside the whole ship is semi-transparent (not the water)
     + FREIGHTER
-    + hintDie(127, 1, 36, 4, hintOp)
+    + (showHint('crew') ? hintDie(127, 1, 36, 4, hintOp) : '')
     + `<g transform="${CREW_T}"><g class="${fig('crew')}"><clipPath id="frcrewclip"><rect x="0" y="0" width="280" height="285"/></clipPath><g clip-path="url(#frcrewclip)">${CREW}</g></g></g>`
     + '<path d="M125,28 L165,28 L160,44 L130,44 Z" fill="#B9824A" stroke="#000" stroke-width="6" stroke-linejoin="round"/><path d="M137,30 L138,42 M145,30 L145,42 M153,30 L152,42" stroke="#000" stroke-width="3" fill="none"/>'
-    + hintDie(103.6, 182, 46, 5, hintOp)
+    + (showHint('captain') ? hintDie(103.6, 182, 46, 5, hintOp) : '')
     + `<g transform="${CAP}"><g class="${fig('captain')}">${CAPTAIN}</g></g>`
     + '</g>'
     + `<g><path d="${WAVE}" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round"/><path d="${WAVE}" fill="none" stroke="#9FF3F8" stroke-width="3.5" stroke-linecap="round"/></g>`

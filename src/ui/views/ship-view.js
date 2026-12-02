@@ -197,7 +197,7 @@ export const shipView = {
       ui.deck.appendChild(e);
       return e;
     };
-    putLabel('scsign', lab.sign, showTotal ? `CARGO = ${view.cargoTotal}` : 'CARGO');
+    putLabel('scsign', lab.signFor ? lab.signFor(cargoSize(view.crew)) : lab.sign, showTotal ? `CARGO = ${view.cargoTotal}` : 'CARGO');
     ['crew', 'captain'].forEach((role) => {
       const skipped = !need.includes(role);
       if (lab.badges) putLabel(`scbadge${skipped ? ' skip' : ''}`, lab.badges[role], String(lab.badges[role].n));

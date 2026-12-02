@@ -29,14 +29,15 @@ export function galleonSvg(st) {
   const has = (k) => st.locked[k];
   const skip = (k) => !st.need.includes(k);
   const fig = (k) => `fig ${has(k) ? 'in' : skip(k) ? 'skip' : 'out'}${st.fresh.includes(k) ? ' pop' : ''}`;
-  const hintOp = has('ship') ? 0.1 : 0.1 / 0.35; // the faint dice show at the same strength whether or not the ship is faded (the faded group is 35 % opaque)
+  const hintOp = has('ship') ? 0.18 : 0.18 / 0.35; // the faint dice show at the same strength (0.18) whether or not the ship is faded (the faded group is 35 % opaque)
+  const showHint = (k) => !has(k) && !skip(k); // a faint die only while that crew member is needed and not yet rolled
   return `<svg viewBox="0 0 800 680" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>${DEFS}</defs>`
     + `<g class="${has('ship') ? (st.fresh.includes('ship') ? 'unghost' : '') : 'ghost'}">`
     + SHIP_A
-    + hintDie(604, 490, 52, 4, hintOp)
+    + (showHint('crew') ? hintDie(604, 490, 52, 4, hintOp) : '')
     + `<g transform="${CREW_T}"><g class="${fig('crew')}">${CREW}</g></g>`
     + SHIP_B
-    + hintDie(172, 464, 52, 5, hintOp)
+    + (showHint('captain') ? hintDie(172, 464, 52, 5, hintOp) : '')
     + `<g transform="${CAP}"><g class="${fig('captain')}">${CAPTAIN}</g></g>`
     + '</g>'
     + WATER
