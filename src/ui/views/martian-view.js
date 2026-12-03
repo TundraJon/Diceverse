@@ -289,10 +289,12 @@ export const martianView = {
       };
       const elapsed = Math.max(0, performance.now() - bt.at);
       if (!ctx.reduced) {
-        bt.pairs.forEach((p) => {
-          const a = centre(p.from);
-          const t = centre(p.to);
-          if (!a || !t) return;
+        // the beams do not cross: the shooter that is furthest left (on the screen) fires at the target that is furthest left, and so on
+        const froms = bt.pairs.map((p) => centre(p.from)).filter(Boolean).sort((u, v) => u.x - v.x);
+        const tos = bt.pairs.map((p) => centre(p.to)).filter(Boolean).sort((u, v) => u.x - v.x);
+        froms.forEach((a, k) => {
+          const t = tos[k];
+          if (!t) return;
           const dx = t.x - a.x;
           const dy = t.y - a.y;
           const beam = el('span', 'mdlaser');
@@ -365,7 +367,7 @@ export const martianView = {
         if (shots > 0) {
           const tankAt = [];
           view.rolled.forEach((f, i) => { if (faceType(f) === 'tank') tankAt.push(i); });
-          const doomed = tankAt.slice(-shots).reverse();
+          const doomed = tankAt.slice(-shots); // the right-most tanks, in their places in the rolled row (nothing moves); the ray at the left fires at the tank at the left, so the beams do not cross
           view.battle = { kind: 'down', shots, at: performance.now(), len: ctx.reduced ? 400 : SHOT_MS * rpOf(), keptShow: { tank: before.tank, ray: before.ray }, doomedKept: [], spentKept: Array.from({ length: shots }, (_, k) => k), rolledShow: view.rolled.slice(), doomedRolled: doomed, spentRolled: [], pairs: doomed.map((r, k) => ({ from: `k-ray-${k}`, to: `r-${r}` })) };
         }
         view.kept.tank = ev.tanks;
@@ -386,8 +388,13 @@ export const martianView = {
           const before = aliveOf(view.kept);
           destroyed = Math.min(ev.count, before.tank);
           if (destroyed > 0) {
-            const shooters = view.rolled.filter((f) => faceType(f) === 'ray').slice(0, destroyed);
-            view.battle = { kind: 'up', shots: destroyed, at: performance.now(), len: ctx.reduced ? 400 : SHOT_MS * rpOf(), keptShow: { tank: before.tank, ray: before.ray + (ev.count - destroyed) }, doomedKept: Array.from({ length: destroyed }, (_, k) => before.tank - 1 - k), spentKept: [], rolledShow: shooters, doomedRolled: [], spentRolled: shooters.map((_, k) => k), pairs: shooters.map((_, k) => ({ from: `r-${k}`, to: `k-tank-${before.tank - 1 - k}` })) };
+            // the rolled dice stay exactly where they are and every ray fires from its own place (the ray at the left at the tank at the left of the ones that are shot, so the beams do not
+            // cross); the extra rays and the other dice stay until the battle is over, then the extra rays join the kept row
+            const rayAt = [];
+            view.rolled.forEach((f, i) => { if (faceType(f) === 'ray') rayAt.push(i); });
+            const shooters = rayAt.slice(0, destroyed);
+            const firstDoomed = before.tank - destroyed;
+            view.battle = { kind: 'up', shots: destroyed, at: performance.now(), len: ctx.reduced ? 400 : SHOT_MS * rpOf(), keptShow: { tank: before.tank, ray: before.ray }, doomedKept: Array.from({ length: destroyed }, (_, k) => firstDoomed + k), spentKept: [], rolledShow: view.rolled.slice(), doomedRolled: [], spentRolled: shooters, pairs: shooters.map((ri, k) => ({ from: `r-${ri}`, to: `k-tank-${firstDoomed + k}` })) };
           }
         }
         view.kept[ev.face] += ev.count;
