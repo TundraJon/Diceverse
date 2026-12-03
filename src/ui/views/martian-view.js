@@ -27,6 +27,13 @@ const KINDS = ['chicken', 'cow', 'human']; // what is collected in the Collect m
 const addText = (added) => KINDS.filter((t) => added[t] > 0).map((t) => `+${added[t]} ${added[t] === 1 ? NAMES[t] : PLURAL[t]}`).join(', ');
 const zero = () => ({ tank: 0, ray: 0, cow: 0, chicken: 0, human: 0 });
 const faceType = (f) => FACES[f - 1];
+// The battle between the death rays and the tanks (Build Log 124): every death ray destroys one tank, one to one. What is still alive in the kept row after all the shots:
+// the tanks that no ray has shot (if there are any, the tanks win) and the rays that wait for a tank. The counts do not depend on the order of the dice.
+const aliveOf = (k) => ({ tank: Math.max(0, k.tank - k.ray), ray: Math.max(0, k.ray - k.tank) });
+const rpOf = () => parseFloat(document.documentElement.style.getPropertyValue('--rp')) || 1;
+const SHOT_MS = 750; // laser 0.15 s, then the explosion about 0.55 s; all the shots of one event go off together
+const BLAST_MS = 1550; // the big 💥 over the kept dice when the tanks win
+const battleOf = (view) => (view.battle && performance.now() - view.battle.at < view.battle.len ? view.battle : null);
 const listOf = (dice) => {
   const c = {};
   dice.forEach((f) => { c[faceType(f)] = (c[faceType(f)] || 0) + 1; });
@@ -122,6 +129,8 @@ export const martianView = {
       duel: st.duel ? (old && old.duel && old.duel.rolls ? old.duel : { seats: st.duel.seats.slice(), rolls: null, counts: false }) : null, // the last duel roll stays on show (until the next one, or behind the result sheet)
       banner: null,
       note: '',
+      battle: null, // { kind, shots, at, len, keptShow, doomedKept, spentKept, rolledShow, doomedRolled, spentRolled, pairs } while a battle shows
+      blast: null, // { at } while the big 💥 shows
     };
   },
 
@@ -155,7 +164,20 @@ export const martianView = {
     if (!duel) {
       ui.keptBox.appendChild(el('div', 'mdlab', 'Set aside this turn'));
       const row = el('div', 'mddice kept');
-      TYPES.forEach((t) => { for (let i = 0; i < view.kept[t]; i++) row.appendChild(dieOf(TYPE_FACE[t], ctx, false)); });
+      const bt = battleOf(view);
+      const alive = bt ? bt.keptShow : aliveOf(view.kept); // while a battle shows, the row is drawn as it was before the shots (the shot tanks and the rays that fire are still there)
+      TYPES.forEach((t) => {
+        const n = t === 'tank' ? alive.tank : t === 'ray' ? alive.ray : view.kept[t];
+        for (let i = 0; i < n; i++) {
+          const d = dieOf(TYPE_FACE[t], ctx, false);
+          if (t === 'tank' || t === 'ray') {
+            d.dataset.id = `k-${t}-${i}`;
+            if (bt && t === 'tank' && bt.doomedKept.includes(i)) d.classList.add('mddoomed');
+            if (bt && t === 'ray' && bt.spentKept.includes(i)) d.classList.add('mdspent');
+          }
+          row.appendChild(d);
+        }
+      });
       if (!row.children.length) row.appendChild(el('span', 'mdnone', 'Nothing yet'));
       ui.keptBox.appendChild(row);
     }
@@ -164,13 +186,25 @@ export const martianView = {
     ui.rolledBox.hidden = duel;
     ui.rolledBox.innerHTML = '';
     if (!duel) {
-      const rolling = view.rolled.length > 0;
+      const bt = battleOf(view);
+      const shownRolled = bt && bt.rolledShow ? bt.rolledShow : view.rolled;
+      const rolling = shownRolled.length > 0;
       ui.rolledBox.appendChild(el('div', 'mdlab', rolling ? 'Just rolled' : `${view.left} dice to roll`));
       const row = el('div', 'mddice');
-      if (rolling) view.rolled.forEach((f) => row.appendChild(dieOf(f, ctx, ctx.tumble)));
+      if (rolling) {
+        shownRolled.forEach((f, i) => {
+          const d = dieOf(f, ctx, ctx.tumble);
+          d.dataset.id = `r-${i}`;
+          if (bt && bt.doomedRolled.includes(i)) d.classList.add('mddoomed');
+          if (bt && bt.spentRolled.includes(i)) d.classList.add('mdspent');
+          row.appendChild(d);
+        });
+      }
       else for (let i = 0; i < view.left; i++) row.appendChild(renderDie(null, { cls: 'cream', images: FACE_CLASSES, labels: LABELS }));
       ui.rolledBox.appendChild(row);
     }
+
+    this.drawBattle(ui, view, ctx);
 
     // the Death Ray Duel
     ui.duelBox.hidden = !duel;
@@ -238,12 +272,70 @@ export const martianView = {
     }
   },
 
+  // The lasers and explosions of a battle (view.battle: pairs of dice ids, one ray against one tank, all at the same time) and the big blast when the tanks win. The places are measured from
+  // the real dice; a redraw while it runs goes on from where it was (the elapsed time is taken off every animation delay).
+  drawBattle(ui, view, ctx) {
+    ui.table.querySelectorAll('.mdlaser, .mdboom').forEach((e) => e.remove()); // every redraw starts again from the clean table
+    const bt = battleOf(view);
+    const emoji = view.faces === 'emoji';
+    const rp = rpOf();
+    if (bt) {
+      const base = ui.table.getBoundingClientRect();
+      const centre = (id) => {
+        const e = ui.table.querySelector(`[data-id="${id}"]`);
+        if (!e) return null;
+        const r = e.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - base.left, y: r.top + r.height / 2 - base.top, w: r.width };
+      };
+      const elapsed = Math.max(0, performance.now() - bt.at);
+      if (!ctx.reduced) {
+        bt.pairs.forEach((p) => {
+          const a = centre(p.from);
+          const t = centre(p.to);
+          if (!a || !t) return;
+          const dx = t.x - a.x;
+          const dy = t.y - a.y;
+          const beam = el('span', 'mdlaser');
+          beam.style.left = `${a.x}px`;
+          beam.style.top = `${a.y}px`;
+          beam.style.width = `${Math.hypot(dx, dy)}px`;
+          beam.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
+          beam.style.setProperty('--el', `${elapsed}ms`);
+          beam.appendChild(el('i'));
+          beam.setAttribute('aria-hidden', 'true');
+          ui.table.appendChild(beam);
+          const boom = el('span', `mdboom${emoji ? ' emo' : ''}`);
+          boom.style.left = `${t.x}px`;
+          boom.style.top = `${t.y}px`;
+          boom.style.setProperty('--el', `${elapsed}ms`);
+          boom.style.setProperty('--dw', `${t.w}px`);
+          if (emoji) ['\u{1F4A5}', '\u{1F525}', '\u2601\uFE0F'].forEach((ch, k) => { const s = el('b', `e${k + 1}`, ch); boom.appendChild(s); });
+          else {
+            ['flash', 'ring', 'smoke'].forEach((c) => boom.appendChild(el('i', c)));
+            for (let k = 0; k < 8; k++) { const d = el('i', `deb${k % 2 ? ' g' : ''}`); d.style.setProperty('--a', `${k * 45 + 20}deg`); boom.appendChild(d); }
+          }
+          boom.setAttribute('aria-hidden', 'true');
+          ui.table.appendChild(boom);
+        });
+        ui.table.querySelectorAll('.mddoomed, .mdspent').forEach((d) => d.style.setProperty('--el', `${elapsed}ms`));
+      }
+    }
+    // the tanks win: a large 💥 over the kept dice
+    if (view.blast && performance.now() - view.blast.at < BLAST_MS * rp) {
+      const blast = el('div', 'mdblast', '\u{1F4A5}');
+      blast.style.setProperty('--el', `${Math.max(0, performance.now() - view.blast.at)}ms`);
+      blast.setAttribute('aria-hidden', 'true');
+      ui.keptBox.appendChild(blast);
+    }
+  },
+
   // Mutates the view for one event; returns how long to show it and whether dice tumble.
   reduce(view, ev, ctx) {
     const name = (s) => view.seats[s].name;
     let delay = 0;
     let tumble = false;
     let after = null;
+    if (ev.type !== 'KEPT' && ev.type !== 'TANKS_KEPT') view.battle = null; // a battle shows only for its own event
     switch (ev.type) {
       case 'TURN_STARTED':
         view.current = ev.seat;
@@ -266,18 +358,38 @@ export const martianView = {
         delay = ctx.reduced ? REVEAL_MS : SETTLE_MS;
         after = `${name(ev.seat)} rolled ${listOf(ev.dice)}`; // spoken once the dice have settled
         break;
-      case 'TANKS_KEPT':
+      case 'TANKS_KEPT': {
+        // the death rays that were waiting in the kept row fire down at the tanks just rolled, one ray against one tank, the right-most tank first
+        const before = aliveOf(view.kept);
+        const shots = Math.min(before.ray, ev.count);
+        if (shots > 0) {
+          const tankAt = [];
+          view.rolled.forEach((f, i) => { if (faceType(f) === 'tank') tankAt.push(i); });
+          const doomed = tankAt.slice(-shots).reverse();
+          view.battle = { kind: 'down', shots, at: performance.now(), len: ctx.reduced ? 400 : SHOT_MS * rpOf(), keptShow: { tank: before.tank, ray: before.ray }, doomedKept: [], spentKept: Array.from({ length: shots }, (_, k) => k), rolledShow: view.rolled.slice(), doomedRolled: doomed, spentRolled: [], pairs: doomed.map((r, k) => ({ from: `k-ray-${k}`, to: `r-${r}` })) };
+        }
         view.kept.tank = ev.tanks;
         view.left -= ev.count;
         view.rolled = view.rolled.filter((f) => faceType(f) !== 'tank');
         view.turnPoints = turnScore(view.kept).gain;
-        delay = ctx.reduced ? 250 : 600;
+        delay = shots > 0 ? (ctx.reduced ? 400 : SHOT_MS) : ctx.reduced ? 250 : 600; // a battle lasts one shot, however many rays and tanks there are
         break;
+      }
       case 'NO_KEEP':
         view.note = view.stranded && ev.stranded ? 'Stranded: nothing can be set aside' : 'Nothing can be set aside: the turn is over';
         delay = ctx.reduced ? 500 : 1000;
         break;
-      case 'KEPT':
+      case 'KEPT': {
+        // the death rays you keep fire up from the rolled dice at the tanks in the kept row, one ray against one tank, the right-most tank first; extra rays go up and wait
+        let destroyed = 0;
+        if (ev.face === 'ray') {
+          const before = aliveOf(view.kept);
+          destroyed = Math.min(ev.count, before.tank);
+          if (destroyed > 0) {
+            const shooters = view.rolled.filter((f) => faceType(f) === 'ray').slice(0, destroyed);
+            view.battle = { kind: 'up', shots: destroyed, at: performance.now(), len: ctx.reduced ? 400 : SHOT_MS * rpOf(), keptShow: { tank: before.tank, ray: before.ray + (ev.count - destroyed) }, doomedKept: Array.from({ length: destroyed }, (_, k) => before.tank - 1 - k), spentKept: [], rolledShow: shooters, doomedRolled: [], spentRolled: shooters.map((_, k) => k), pairs: shooters.map((_, k) => ({ from: `r-${k}`, to: `k-tank-${before.tank - 1 - k}` })) };
+          }
+        }
         view.kept[ev.face] += ev.count;
         if (ev.face !== 'ray') view.used[ev.face] = true;
         view.left = ev.left;
@@ -285,9 +397,10 @@ export const martianView = {
         view.pending = [];
         view.phase = 'decide';
         view.turnPoints = turnScore(view.kept).gain;
-        ctx.announce(`${name(ev.seat)} set aside ${ev.count} ${ev.count === 1 ? NAMES[ev.face] : PLURAL[ev.face]}`);
-        delay = ctx.reduced ? 250 : 500;
+        ctx.announce(`${name(ev.seat)} set aside ${ev.count} ${ev.count === 1 ? NAMES[ev.face] : PLURAL[ev.face]}${destroyed > 0 ? `, destroying ${destroyed} ${destroyed === 1 ? 'tank' : 'tanks'}` : ''}`);
+        delay = destroyed > 0 ? (ctx.reduced ? 400 : SHOT_MS) : ctx.reduced ? 250 : 500;
         break;
+      }
       case 'TURN_SCORED': {
         view.seats[ev.seat].total = ev.total;
         if (ev.got) view.seats[ev.seat].got = { ...ev.got }; // Collect mode
@@ -310,12 +423,14 @@ export const martianView = {
           ctx.announce(ev.bust ? `${name(ev.seat)}: more tanks than death rays, no points` : `${name(ev.seat)} scored ${ev.gain}`);
         }
         if (ev.bust) ctx.vibrate();
+        if (ev.bust && !ev.stranded) view.blast = { at: performance.now() }; // the tanks win: a large 💥 over the kept dice
         delay = ctx.reduced ? 1500 : BANNER_MS;
         break;
       }
       case 'TURN_ENDED':
         view.seats[ev.seat].turns += 1;
         view.banner = null;
+        view.blast = null;
         break;
       case 'DUEL_STARTED': {
         view.duel = { seats: ev.seats.slice(), rolls: null, counts: false };
