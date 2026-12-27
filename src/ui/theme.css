@@ -671,6 +671,12 @@ html[data-text="larger"] .avprev { width: 84px; font-size: 60px; } /* the face i
 .passcover .pcbar { position: absolute; top: 0; left: 0; right: 0; height: 14px; background: var(--pc); }
 .passcover .pclab { color: var(--muted); font-size: 1.1rem; }
 .passcover .pcface { font-size: 6rem; line-height: 1; }
+.passcover .pcface svg { display: block; width: 7.5rem; height: 7.5rem; } /* the large avatar: the size the 6rem emoji had */
+.tinyhead { display: inline-block; line-height: 0; vertical-align: -0.3em; flex: none; } /* the small static head in front of a name: the width is set in em (TINY_EM), so it follows the text size */
+.tinyhead svg { display: block; border-radius: 2px; }
+/* the avatar picker (src/ui/avatar/avatar-picker.css, not edited) at the largest text on narrow phones: its three buttons and its Age and Gender rows stack so nothing sticks out */
+@media (max-width: 380px) { html[data-text="larger"] .dv-actions { grid-template-columns: 1fr; } }
+@media (max-width: 340px) { html[data-text="larger"] .dv-age-style { grid-template-columns: 1fr; } }
 .passcover .pcname { font-size: 2rem; font-weight: 800; max-width: 100%; overflow-wrap: anywhere; }
 .passcover .pcready { min-height: 56px; padding: 0 36px; font-size: 1.2rem; margin-top: 12px; }
 

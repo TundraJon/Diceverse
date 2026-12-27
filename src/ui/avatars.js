@@ -1,84 +1,59 @@
-// Player avatars: an age (child or adult), a style (male or female) that decides which faces are listed, one face from that list (`look`) and one of six
-// skin tones. The helpers below decide which face a seat shows.
+// Player avatars are SVG parts objects (see ./avatar/avatar-core.js). This file keeps what the game shell needs around them: the stored avatar without the name,
+// the seat colours (a player's Favorite is the player's colour), the tiny head tile that goes in front of a name, and the helpers for bot faces (a bot still
+// shows its emoji).
 import { AI_ROSTER } from '../ai/roster.js';
+import { FAVORITES, cleanAvatar, avatarTinySVG } from './avatar/avatar-core.js';
 
-export const TONES = ['', '\u{1F3FB}', '\u{1F3FC}', '\u{1F3FD}', '\u{1F3FE}', '\u{1F3FF}']; // default yellow, then light to dark
-export const TONE_COLORS = ['#f7d56a', '#f6d3b9', '#e4b58f', '#c4885a', '#8f5a3a', '#5b3a29']; // the swatches in Settings, one per tone
-export const AGES = [
-  { key: 'child', label: 'Child' },
-  { key: 'adult', label: 'Adult' },
-];
-export const STYLES = [
-  { key: 'male', label: 'Male' },
-  { key: 'female', label: 'Female' },
-];
-// The faces to choose from (the user's lists, one bald face each). The first one of a list is its default. A child has the same three for either style.
-const CHILD = ['\u{1F466}', '\u{1F467}', '\u{1F9D1}\u200D\u{1F9B2}']; // boy, girl, bald person
-const ADULT = {
-  male: ['\u{1F468}', '\u{1F9D1}', '\u{1F471}\u200D\u2642\uFE0F', '\u{1F471}', '\u{1F9D4}', '\u{1F9D4}\u200D\u2642\uFE0F', '\u{1F9D4}\u200D\u2640\uFE0F',
-    '\u{1F468}\u200D\u{1F9B0}', '\u{1F9D1}\u200D\u{1F9B0}', '\u{1F468}\u200D\u{1F9B1}', '\u{1F9D1}\u200D\u{1F9B1}', '\u{1F468}\u200D\u{1F9B3}',
-    '\u{1F468}\u200D\u{1F9B2}', '\u{1F474}'],
-  female: ['\u{1F469}', '\u{1F9D1}', '\u{1F471}\u200D\u2640\uFE0F', '\u{1F471}', '\u{1F9D1}\u200D\u{1F9B0}', '\u{1F469}\u200D\u{1F9B0}', '\u{1F468}\u200D\u{1F9B0}',
-    '\u{1F469}\u200D\u{1F9B1}', '\u{1F9D1}\u200D\u{1F9B1}', '\u{1F469}\u200D\u{1F9B3}', '\u{1F9D1}\u200D\u{1F9B3}', '\u{1F468}\u200D\u{1F9B3}',
-    '\u{1F469}\u200D\u{1F9B2}', '\u{1F475}', '\u{1F9D3}'],
-};
-// The faces listed for an age and style (a child has the same list for both styles; 'none' counts as adult male).
-export function looksFor(age, style) {
-  if (age === 'child') return CHILD;
-  return ADULT[style === 'female' ? 'female' : 'male'];
-}
-// The face a style starts with: a boy or a girl for a child, a man or a woman for an adult.
-const defaultLook = (age, style) => (age === 'child' ? CHILD[style === 'female' ? 1 : 0] : looksFor(age, style)[0]);
-export const PLAIN_FACE = '\u{1F464}'; // the plain 👤: the player's starting face, and Pass & Play players 2 to 4
-export const DEFAULT_AVATAR = { age: 'none', style: 'none', look: '', tone: 0 }; // not chosen yet: shows the plain 👤
+export const PLAIN_FACE = '\u{1F464}'; // the plain 👤: shown only where a seat has no avatar and is not a bot
+export const FAVORITE_KEYS = Object.keys(FAVORITES);
+export const TINY_EM = 1.25; // the tiny head is this many times the text size: about the size the emoji faces had (the one number to change to make heads bigger)
+export const DEFAULT_AVATAR = { age: 'none', style: 'none', tone: 0, hair: 'bald', hairColor: 'brown', beard: 'none', favorite: 'none' }; // not chosen yet
 
-// A face with a skin tone: the tone mark goes straight after the first symbol (👨‍🦲 becomes 👨🏽‍🦲).
-export function withTone(look, tone) {
-  const t = Number.isInteger(tone) && tone >= 0 && tone < TONES.length ? tone : 0;
-  const cps = Array.from(look);
-  cps.splice(1, 0, TONES[t]);
-  return cps.join('');
+// The stored look of a player: the parts without the name. Anything that is not a new-style avatar (an old emoji `look` save has no `favorite`) opens as not chosen.
+// `taken` are the Favorites of other players: a chosen look that has one of them gets a free one.
+export function cleanLook(a, taken) {
+  if (!a || typeof a !== 'object' || typeof a.favorite !== 'string') return { ...DEFAULT_AVATAR };
+  const { name, ...look } = cleanAvatar(a, taken || []); // eslint-disable-line no-unused-vars
+  return look;
 }
 
-export function personFace(avatar) {
-  const a = cleanAvatar(avatar);
-  if (a.age === 'none') return PLAIN_FACE;
-  return withTone(a.look, a.tone);
+// The colours of the seats from their avatars (a list of looks). A player's Favorite is their colour; a player with none takes the first colour nobody has.
+export function seatColorsFor(looks) {
+  const used = new Set(looks.map((a) => a && a.favorite).filter((f) => FAVORITES[f]));
+  return looks.map((a) => {
+    if (a && FAVORITES[a.favorite]) return FAVORITES[a.favorite];
+    const key = FAVORITE_KEYS.find((k) => !used.has(k)) || FAVORITE_KEYS[0];
+    used.add(key);
+    return FAVORITES[key];
+  });
+}
+// Colours for `count` seats in a game against bots: seat 0 gets your Favorite (the first colour when you have none), the bots take the remaining colours in palette order.
+export function seatColors(count, mineLook) {
+  const fav = mineLook && FAVORITES[mineLook.favorite] ? mineLook.favorite : FAVORITE_KEYS[0];
+  const rest = FAVORITE_KEYS.filter((k) => k !== fav);
+  return Array.from({ length: count }, (_, i) => FAVORITES[i === 0 ? fav : rest[i - 1]]);
 }
 
-// Keep a saved avatar choice valid. A face that is not in its list becomes the style's default (so an old Elder, which had no face, becomes an adult's
-// first face; old saves are not kept working beyond that); the old neutral "person" and anything unknown count as "not chosen" and show the plain 👤.
-export function cleanAvatar(a) {
-  let age = a && ['child', 'adult', 'elder'].includes(a.age) ? a.age : 'none';
-  let style = a && ['male', 'female'].includes(a.style) ? a.style : 'none';
-  if (age === 'none' && a && (a.kind === 'man' || a.kind === 'woman')) { age = 'adult'; style = a.kind === 'man' ? 'male' : 'female'; }
-  if (age === 'none' || style === 'none') return { age: 'none', style: 'none', look: '', tone: 0 };
-  const wasElder = age === 'elder'; // an old Elder becomes the older man or woman of the adult list
-  if (wasElder) age = 'adult';
-  const tone = a && Number.isInteger(a.tone) && a.tone >= 0 && a.tone < TONES.length ? a.tone : 0;
-  const list = looksFor(age, style);
-  const look = a && list.includes(a.look) ? a.look : wasElder ? (style === 'male' ? '\u{1F474}' : '\u{1F475}') : defaultLook(age, style);
-  return { age, style, look, tone };
+// The tiny head tile of a human seat as an element (static, the size of the surrounding text).
+export function tinyHead(look) {
+  const wrap = document.createElement('span');
+  wrap.className = 'tinyhead';
+  wrap.innerHTML = avatarTinySVG(cleanLook(look), { size: `${TINY_EM}em`, label: null });
+  return wrap;
 }
-
-// Player colors: eight that read well on the dark board. The first one is the default.
-export const COLORS = [
-  { key: 'blue', hex: '#3b82f6', label: 'Blue' },
-  { key: 'green', hex: '#22a55b', label: 'Green' },
-  { key: 'red', hex: '#e5484d', label: 'Red' },
-  { key: 'amber', hex: '#f59e0b', label: 'Amber' },
-  { key: 'purple', hex: '#a855f7', label: 'Purple' },
-  { key: 'cyan', hex: '#06b6d4', label: 'Cyan' },
-  { key: 'pink', hex: '#ec4899', label: 'Pink' },
-  { key: 'white', hex: '#e5e7eb', label: 'White' },
-];
-export const cleanColor = (k) => (COLORS.some((c) => c.key === k) ? k : COLORS[0].key);
-
-// Colors for `count` seats: seat 0 gets the player's choice, the others take the remaining colors in palette order.
-export function seatColors(count, mineKey) {
-  const mine = COLORS.find((c) => c.key === cleanColor(mineKey));
-  const rest = COLORS.filter((c) => c !== mine);
-  return Array.from({ length: count }, (_, i) => (i === 0 ? mine.hex : rest[i - 1].hex));
+// A seat's face as a node: the tiny head for a person, the emoji for a bot. `seat.avatar` is the look of a person; `seat.face` is the emoji a view got from the shell.
+export function faceNode(seat) {
+  if (seat && !seat.isBot) return tinyHead(seat.avatar);
+  const t = document.createElement('span');
+  t.textContent = (seat && seat.face) || '\u{1F916}';
+  return t;
+}
+// A label with the face first: <span class=cls>[face] text</span>.
+export function faceLabel(seat, cls, text) {
+  const n = document.createElement('span');
+  if (cls) n.className = cls;
+  n.append(faceNode(seat), document.createTextNode(` ${text}`));
+  return n;
 }
 
 // Keep a typed name valid: trimmed, single spaces, at most 12 characters, empty means "You".
@@ -129,7 +104,7 @@ export function faceFor(seat, mood) {
     return bot.defaultEmoji;
   }
   if (seat && seat.isBot) return '\u{1F916}';
-  return (seat && seat.avatar) || PLAIN_FACE;
+  return PLAIN_FACE; // a person's face is the SVG head (faceNode), not an emoji
 }
 
 // The status text that replaces a view's normal turn line while a bot is thinking (talk now shows in a speech bubble).

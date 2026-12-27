@@ -1,7 +1,7 @@
 // Space Salvage view: three symbol dice, the haul and defensive-fire boxes, the bin, and the danger meter.
 import { renderDie, REVEAL_MS, SETTLE_MS } from '../dice.js';
 import { renderTurnBar } from '../panels.js';
-import { statusOverride } from '../avatars.js';
+import { statusOverride, faceLabel } from '../avatars.js';
 import { shipSvg } from '../ship-art.js';
 import { dangerChance, binCounts, CREW_TYPES } from '../../games/salvage.js';
 
@@ -138,7 +138,7 @@ export const salvageView = {
       const chip = el('div', 'cchip' + (i === view.current && !over ? ' active' : ''));
       const sw = el('i');
       sw.style.background = colorOf(view, i);
-      chip.append(sw, el('span', 'cn', `${s.face || (s.isBot ? '\u{1F916}' : '\u{1F464}')} ${s.name}`), el('b', null, `${s.total}/${st.options.target}`));
+      chip.append(sw, faceLabel(s, 'cn', `${s.name}`), el('b', null, `${s.total}/${st.options.target}`));
       chip.setAttribute('aria-label', `${s.name}: ${s.total} of ${st.options.target} salvage in the cargo hold`);
       ui.chips.appendChild(chip);
     });

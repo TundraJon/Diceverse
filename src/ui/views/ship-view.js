@@ -2,7 +2,7 @@
 // the three containers), the sea with the dice still in play, the round table. All theme words live in THEME. The art is src/ui/freighter-art.js.
 import { renderDie, REVEAL_MS, SETTLE_MS, ROLL_MS, throwAge } from '../dice.js';
 import { renderTurnBar } from '../panels.js';
-import { statusOverride } from '../avatars.js';
+import { statusOverride, faceLabel } from '../avatars.js';
 import { SLOTS, SLOT_VALUE, VOYAGES, REQUIRED, cargoSize } from '../../games/ship.js';
 import { freighterSvg, flatDieSvg, GEOM as FREIGHTER_GEOM } from '../freighter-art.js';
 import { galleonSvg, GEOM as GALLEON_GEOM } from '../galleon-art.js';
@@ -138,7 +138,7 @@ export const shipView = {
       const chip = el('div', 'cchip' + (i === view.current && !over ? ' active' : ''));
       const sw = el('i');
       sw.style.background = colorOf(view, i);
-      chip.append(sw, el('span', 'cn', `${s.face || (s.isBot ? '\u{1F916}' : '\u{1F464}')} ${s.name}`), el('b', null, solo ? `Voyage ${Math.min(VOYAGES, view.voyages + 1)}/${VOYAGES}` : `${s.wins}/${view.target}`));
+      chip.append(sw, faceLabel(s, 'cn', `${s.name}`), el('b', null, solo ? `Voyage ${Math.min(VOYAGES, view.voyages + 1)}/${VOYAGES}` : `${s.wins}/${view.target}`));
       chip.setAttribute('aria-label', solo ? `${s.name}: voyage ${Math.min(VOYAGES, view.voyages + 1)} of ${VOYAGES}` : `${s.name}: ${s.wins} of ${view.target} points`);
       ui.chips.appendChild(chip);
     });

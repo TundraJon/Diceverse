@@ -1,6 +1,6 @@
 // Cliffhanger view: eleven columns shaped like a mountain (the 7 column is the peak) in front of a drawn snow-peak.
 import { renderDie, REVEAL_MS, SETTLE_MS } from '../dice.js';
-import { statusOverride } from '../avatars.js';
+import { statusOverride, faceLabel } from '../avatars.js';
 import { FIGURES } from '../figures.js';
 import { LEN, splits, chooseOptions, stuck } from '../../games/cliffhanger.js';
 
@@ -160,7 +160,7 @@ export const cliffhangerView = {
       const chip = el('div', 'cchip' + (i === view.current && !session.isOver() ? ' active' : ''));
       const sw = el('i');
       sw.style.background = colorOf(view, i);
-      chip.append(sw, el('span', 'cn', `${s.face || (s.isBot ? '\u{1F916}' : '\u{1F464}')} ${s.name}`), el('b', null, `${s.won}/${st.options.winCols}`));
+      chip.append(sw, faceLabel(s, 'cn', `${s.name}`), el('b', null, `${s.won}/${st.options.winCols}`));
       chip.setAttribute('aria-label', `${s.name}: ${s.won} of ${st.options.winCols} columns won`);
       ui.chips.appendChild(chip);
     });

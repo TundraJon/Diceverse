@@ -3,7 +3,7 @@
 // the current player's while they hold the peek button; everything is revealed at the end. All theme words live in THEME.
 import { renderDie, REVEAL_MS, SETTLE_MS } from '../dice.js';
 import { renderTurnBar } from '../panels.js';
-import { statusOverride } from '../avatars.js';
+import { statusOverride, faceLabel } from '../avatars.js';
 import { CASINOS, neutralPlan } from '../../games/highroller.js';
 
 const THEME = {
@@ -124,7 +124,7 @@ export const highRollerView = {
       const showMoney = canSee(i);
       const m = el('b', 'hrlmoney', showMoney ? money(s.money) : '$ ?');
       m.dataset.to = String(s.money);
-      chip.append(sw, el('span', 'cn', `${s.face || (s.isBot ? '\u{1F916}' : '\u{1F464}')} ${s.name}`), el('b', 'hrlnotecount', `\u{1F9FE}${s.notes}`), m);
+      chip.append(sw, faceLabel(s, 'cn', `${s.name}`), el('b', 'hrlnotecount', `\u{1F9FE}${s.notes}`), m);
       chip.setAttribute('aria-label', `${s.name}: ${s.notes} banknotes${showMoney ? `, ${money(s.money)}` : ''}`);
       ui.chips.appendChild(chip);
     });

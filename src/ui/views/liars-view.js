@@ -2,7 +2,7 @@
 // cup (hold to peek), the face buttons, and the challenge reveal. All theme words live in THEME.
 import { renderDie, REVEAL_MS } from '../dice.js';
 import { renderTurnBar } from '../panels.js';
-import { isMe, statusOverride } from '../avatars.js';
+import { isMe, statusOverride, faceLabel } from '../avatars.js';
 import { describeSpace, spaceOf, bidText, faces, legalActions as rulesLegal } from '../../games/liars.js';
 
 const THEME = {
@@ -166,7 +166,7 @@ export const liarsView = {
       const chip = el('div', 'cchip' + (i === view.current && !over ? ' active' : ''));
       const sw = el('i');
       sw.style.background = colorOf(view, i);
-      chip.append(sw, el('span', 'cn', `${s.face || (s.isBot ? '\u{1F916}' : '\u{1F464}')} ${s.name}`), el('b', null, `${s.dice} \u{1F3B2}`));
+      chip.append(sw, faceLabel(s, 'cn', `${s.name}`), el('b', null, `${s.dice} \u{1F3B2}`));
       chip.setAttribute('aria-label', `${s.name}: ${s.dice} dice left`);
       ui.chips.appendChild(chip);
     });

@@ -1,3 +1,4 @@
+import { faceLabel } from './avatars.js';
 // Reusable panels: ScoreStrip and TurnBar.
 // opts.target (and opts.fmt) adds a smaller "/ target" beside each total. opts.compact drops the empty status line and tightens the boxes (Shut the Box). A seat with `swatch` (a colour) gets that colour as a small swatch before its name (Pig).
 export function renderScoreStrip(container, seats, current, turnPoints, onSeatClick, opts) {
@@ -8,8 +9,7 @@ export function renderScoreStrip(container, seats, current, turnPoints, onSeatCl
     chip.className = 'chip' + (i === current ? ' active' : '');
     const name = document.createElement('div');
     name.className = 'name';
-    const n = document.createElement('span');
-    n.textContent = (s.face || (s.isBot ? '🤖' : '👤')) + ' ' + s.name;
+    const n = faceLabel(s, null, s.name);
     if (s.swatch) { // the colour of this player's piece (Pig): a small swatch before the avatar and name, as in the other games
       const sw = document.createElement('i');
       sw.className = 'swatch';

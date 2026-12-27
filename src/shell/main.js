@@ -10,7 +10,10 @@ import { ROLL_MS, startThrow, beginDice } from '../ui/dice.js';
 import { drawOpponents, AI_ROSTER } from '../ai/roster.js';
 import { MAX_ROSTER, MIN_PLAYERS, cleanRoster, cleanOrder, cleanRosterName, listPlayers, displayName, playingCount, takenColors, enforceMax, fixColorClashes, firstFreeColor, nextId, moveBefore, rotateToFirst, rollForFirst, seatsFor } from './roster.js';
 import { flatDieSvg } from '../ui/freighter-art.js';
-import { AGES, STYLES, TONE_COLORS, looksFor, withTone, COLORS, DEFAULT_AVATAR, personFace, cleanAvatar, cleanColor, seatColors, cleanName, isMe, faceFor } from '../ui/avatars.js';
+import { DEFAULT_AVATAR, cleanLook, seatColors, cleanName, isMe, faceFor, tinyHead } from '../ui/avatars.js';
+import { FAVORITES, avatarSVG } from '../ui/avatar/avatar-core.js';
+import { createAvatarPicker } from '../ui/avatar/avatar-picker.js';
+import { createAvatarAnimator } from '../ui/avatar/avatar-animation.js';
 
 const app = document.getElementById('app');
 const live = document.getElementById('live');
@@ -33,11 +36,11 @@ const TEXT_SIZES = [['normal', 'Normal'], ['large', 'Large'], ['larger', 'Larger
 // Result pause: how much longer the pauses after a roll or a result last (every presentation delay is multiplied; the Cliffhanger fall animation follows through --rp).
 const PAUSES = [['normal', 'Normal', 1], ['slower', 'Slower', 1.5], ['slowest', 'Slowest', 2]];
 function loadAllSettings() {
-  const s = Object.assign({ game: 'pig', mode: 'bots', players: 3, preset: 'balanced', house: {}, name: 'You', avatar: DEFAULT_AVATAR, color: 'blue', textSize: 'normal', pause: 'normal' }, loadSettings() || {});
+  const s = Object.assign({ game: 'pig', mode: 'bots', players: 3, preset: 'balanced', house: {}, name: 'You', avatar: DEFAULT_AVATAR, textSize: 'normal', pause: 'normal' }, loadSettings() || {});
   s.name = cleanName(s.name); // empty means "You"
-  s.avatar = cleanAvatar(s.avatar);
-  s.color = cleanColor(s.color);
-  s.roster = cleanRoster(s.roster, s.color); // the stored Pass & Play players besides you
+  s.avatar = cleanLook(s.avatar); // an old emoji avatar opens as not chosen
+  delete s.color; // the colour is the avatar's Favorite now
+  s.roster = cleanRoster(s.roster); // the stored Pass & Play players besides you
   s.youPlay = s.youPlay !== false; // whether you are one of the players in Pass & Play
   s.order = cleanOrder(s.order, s.roster); // the seating order of everybody (the first one starts)
   if (!TEXT_SIZES.some(([k]) => k === s.textSize)) s.textSize = 'normal';
@@ -83,6 +86,7 @@ function decorate() {
   view.seats.forEach((s, i) => {
     s.me = isMe(opts[i]);
     s.face = moods.faceOf(i);
+    s.avatar = opts[i] && !opts[i].isBot ? cleanLook(opts[i].avatar) : null; // a person's tiny head is drawn from this (an old save with an emoji shows not chosen)
     s.color = opts[i] && opts[i].color; // older saves have none: the view falls back to its fixed colors
   });
   view.thinking = moods.getThinking();
@@ -125,7 +129,7 @@ function el(tag, cls, text) {
 function buildOptions() {
   const mod = GAMES[settings.game];
   const house = { ...settings.house[settings.game] };
-  const you = { name: settings.name, isBot: false, avatar: personFace(settings.avatar) };
+  const you = { name: settings.name, isBot: false, avatar: settings.avatar };
   let seats;
   if (settings.mode === 'solo') {
     seats = [{ ...you, me: true }];
@@ -138,7 +142,7 @@ function buildOptions() {
     const ids = drawOpponents(settings.players - 1, [...newSeed(), ...newSeed()]);
     seats = [{ ...you, me: true }].concat(ids.map((id) => ({ name: AI_ROSTER[id].name, isBot: true, preset: settings.preset, botId: id, avatar: AI_ROSTER[id].defaultEmoji })));
   }
-  if (settings.mode !== 'pass') seatColors(seats.length, settings.color).forEach((hex, i) => { seats[i].color = hex; }); // yours first, the rest in palette order (Pass & Play players have their own)
+  if (settings.mode !== 'pass') seatColors(seats.length, settings.avatar).forEach((hex, i) => { seats[i].color = hex; }); // yours first (your Favorite), the rest in palette order (Pass & Play players have their own)
   const first = settings.mode === 'pass' ? { first: 0 } : {}; // Pass & Play: the first player in the seating order starts (games that draw a starter honour this)
   return mod.normalizeOptions ? { ...mod.normalizeOptions(house), seats, ...first } : { ...house, seats, ...first };
 }
@@ -274,8 +278,10 @@ function renderMenu() {
 function playerPill(pl, extra) {
   const pill = el('span', 'pl' + (!pl.you && !pl.name ? ' ph' : '') + (extra ? ` ${extra}` : ''));
   const sw = el('i', 'swatch');
-  sw.style.background = COLORS.find((c) => c.key === pl.color).hex;
-  pill.append(sw, el('span', 'plface', personFace(pl.avatar)), el('span', 'plnm', displayName(pl)));
+  sw.style.background = FAVORITES[pl.avatar.favorite] || '#000';
+  const face = el('span', 'plface');
+  face.appendChild(tinyHead(pl.avatar));
+  pill.append(sw, face, el('span', 'plnm', displayName(pl)));
   return pill;
 }
 
@@ -311,80 +317,29 @@ function confirmDeletePlayer(name, onDelete) {
   });
 }
 
-// The player block shared by Settings and the Pass & Play editor: Name, the avatar picker and "Favorite color:" with its dropdown. `getName` gives what the
-// field shows ('' when the player has no name yet), `setName(raw)` stores it, `taken()` gives the colour keys the player cannot take. Returns { node, refresh }.
+// The player block shared by Settings and the Pass & Play editor: the avatar picker (name, preview, age, gender, parts and Favorite color). `getName` gives what the
+// field shows ('' when the player has no name yet), `setName(raw)` stores it, `getAvatar()`/`setAvatar(look)` read and store the parts, `taken()` gives the Favorites
+// the player cannot take. The preview blinks and glances through one shared animator. Returns { node, destroy }.
+const animator = createAvatarAnimator();
+let liveBlock = null; // only one picker is open at a time: a new one (or closing the sheet) stops the old one's animation
+function destroyBlock() { if (liveBlock) { liveBlock.destroy(); liveBlock = null; } }
 function buildPlayerBlock(o) {
+  destroyBlock();
   const node = el('div', 'plblock');
-  const nameRow = el('div', 'setrow');
-  const label = el('label', null, 'Name:');
-  label.htmlFor = 'setname';
-  const input = el('input', 'namefield');
-  input.id = 'setname';
-  input.type = 'text';
-  input.maxLength = 12;
-  input.value = o.getName();
-  input.placeholder = o.placeholder; // the faded suggestion: gone as soon as a letter is typed
-  input.autocomplete = 'off';
-  input.setAttribute('autocapitalize', 'words');
-  input.addEventListener('input', () => o.setName(input.value));
-  input.addEventListener('change', () => { input.value = o.getName(); });
-  nameRow.append(label, input);
-  node.appendChild(nameRow);
-  const avPicker = buildAvatarPicker(o.getAvatar, o.setAvatar);
-  node.appendChild(avPicker.node);
-  const colRow = el('div', 'setrow colorrow'); // a title to the left like "Name:"; the open panel spans the whole row
-  const colLabel = el('label', null, 'Favorite color:');
-  colLabel.htmlFor = 'setcolor';
-  const row = el('div', 'ddrow one inrow');
-  const colBtn = el('button', 'ddbtn');
-  colBtn.id = 'setcolor';
-  colBtn.type = 'button';
-  colBtn.setAttribute('aria-label', 'Favorite color');
-  const swVal = el('i', 'sw');
-  colBtn.append(swVal, el('span', 'ddc', '▾'));
-  const colPanel = el('div', 'ddpanel clgrid');
-  colPanel.hidden = true;
-  const colButtons = [];
-  COLORS.forEach((c) => {
-    const b = el('button', 'swbtn');
-    b.type = 'button';
-    const dot = el('i');
-    dot.style.background = c.hex;
-    b.appendChild(dot);
-    b.setAttribute('aria-label', c.label);
-    b.addEventListener('click', () => { o.setColor(c.key); refresh(); closePanel(); });
-    colButtons.push([b, c.key]);
-    colPanel.appendChild(b);
+  let detach = null;
+  const picker = createAvatarPicker(node, {
+    player: { ...o.getAvatar(), name: o.getName() },
+    takenFavorites: o.taken(),
+    onChange: (p) => {
+      const { name, ...look } = p;
+      o.setName(name);
+      o.setAvatar(cleanLook(look));
+    },
+    onPreview: (svg) => { if (detach) detach(); detach = svg ? animator.attach(svg) : null; },
   });
-  row.append(colBtn);
-  colRow.append(colLabel, row, colPanel);
-  node.appendChild(colRow);
-  const closePanel = () => { colPanel.hidden = true; colBtn.setAttribute('aria-expanded', 'false'); };
-  const refresh = () => {
-    avPicker.refresh();
-    swVal.style.background = COLORS.find((c) => c.key === o.getColor()).hex;
-    const taken = o.taken();
-    colButtons.forEach(([b, key]) => {
-      b.setAttribute('aria-pressed', String(o.getColor() === key));
-      b.disabled = taken.includes(key) && o.getColor() !== key; // a colour another playing player has is grayed out
-    });
-  };
-  colBtn.addEventListener('click', () => {
-    const willOpen = colPanel.hidden;
-    refresh();
-    closePanel();
-    if (willOpen) { colPanel.hidden = false; colBtn.setAttribute('aria-expanded', 'true'); }
-  });
-  // a tap outside the open panel (or its button) and Escape close it
-  const away = (e) => {
-    if (!node.isConnected) { document.removeEventListener('click', away); return; }
-    if (![colBtn, colPanel].some((n) => n.contains(e.target))) closePanel();
-  };
-  document.addEventListener('click', away);
-  node.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !colPanel.hidden) { e.stopPropagation(); closePanel(); } });
-  closePanel();
-  refresh();
-  return { node, refresh };
+  const destroy = () => { if (detach) { detach(); detach = null; } picker.destroy(); };
+  liveBlock = { destroy };
+  return { node, destroy };
 }
 
 // The full-screen Players screen: who plays (a checkbox), the seating order (drag the handle), tap a pill to edit that player, a red X deletes, "Add player",
@@ -520,9 +475,14 @@ function openPlayersScreen() {
             },
             placeholder: pl.you ? 'You' : `Player ${pl.n}`,
             getAvatar: () => (pl.you ? settings.avatar : settings.roster[pl.index].avatar),
-            setAvatar: (a) => { if (pl.you) settings.avatar = a; else settings.roster[pl.index].avatar = a; persistSettings(); row.querySelector('.plface').textContent = personFace(a); },
-            getColor: () => (pl.you ? settings.color : settings.roster[pl.index].color),
-            setColor: (key) => { if (pl.you) settings.color = key; else settings.roster[pl.index].color = key; persistSettings(); row.querySelector('.swatch').style.background = COLORS.find((c) => c.key === key).hex; },
+            setAvatar: (a) => {
+              if (pl.you) settings.avatar = a; else settings.roster[pl.index].avatar = a;
+              persistSettings();
+              const face = row.querySelector('.plface'); // the pill in the row follows the edit
+              face.innerHTML = '';
+              face.appendChild(tinyHead(a));
+              row.querySelector('.swatch').style.background = FAVORITES[a.favorite] || '#000';
+            },
             taken: () => takenColors(settings, pl.id),
           });
           ed.appendChild(block.node);
@@ -535,7 +495,7 @@ function openPlayersScreen() {
     };
     add.addEventListener('click', () => {
       const id = nextId(settings.roster);
-      settings.roster.push({ id, name: '', avatar: { ...DEFAULT_AVATAR }, color: firstFreeColor(takenColors(settings, null)), playing: playingCount(settings) < maxPlayers() }); // at the maximum the new player is stored but not checked
+      settings.roster.push({ id, name: '', avatar: { ...DEFAULT_AVATAR }, playing: playingCount(settings) < maxPlayers() }); // at the maximum the new player is stored but not checked
       settings.order = cleanOrder(settings.order, settings.roster);
       sel = id;
       persistSettings();
@@ -556,7 +516,9 @@ function openPlayersScreen() {
         const tiles = el('div', 'pltiles');
         round.forEach((r) => {
           const t = el('div', 'pltile' + (final && r.id === result.winner ? ' win' : ''));
-          t.append(el('span', 'plface', personFace(byId[r.id].avatar)));
+          const tf = el('span', 'plface');
+          tf.appendChild(tinyHead(byId[r.id].avatar));
+          t.append(tf);
           const die = el('div', 'pldie');
           die.innerHTML = flatDieSvg(r.value);
           t.append(die, el('span', 'plnm', displayName(byId[r.id])));
@@ -600,7 +562,7 @@ function openSheet(build, onClose, full) {
   const sheet = el('div', 'sheet');
   sheet.setAttribute('role', 'dialog');
   sheet.setAttribute('aria-modal', 'true');
-  const close = () => { back.remove(); if (onClose) onClose(); };
+  const close = () => { destroyBlock(); back.remove(); if (onClose) onClose(); };
   build(sheet, close);
   back.appendChild(sheet);
   back.addEventListener('click', (e) => { if (e.target === back) close(); });
@@ -671,96 +633,6 @@ function confirmResetDefaults(after) {
   });
 }
 
-// The avatar picker (Settings and the Pass & Play player editor): a live preview, AGE and STYLE rows beside it, a row of six skin tones and under them a
-// gallery of faces (two rows, the list depends on age and style). Until something is chosen the preview shows the plain 👤 and nothing is selected; the first
-// tap fills the missing choices as Adult and Male (and the first tone). Every tap calls setAvatar(new avatar) and refreshes. Returns { node, refresh }.
-function buildAvatarPicker(getAvatar, setAvatar) {
-  const node = el('div', 'avwrap');
-  const pick = el('div', 'avpick');
-  const prev = el('div', 'avprev');
-  prev.setAttribute('aria-hidden', 'true');
-  const ctl = el('div', 'avctl');
-  const chosen = () => getAvatar().age !== 'none' && getAvatar().style !== 'none';
-  const gallery = el('div', 'avgal');
-  gallery.setAttribute('role', 'group');
-  gallery.setAttribute('aria-label', 'Face');
-  let galKey = '';
-  const drawGallery = () => {
-    const a = getAvatar();
-    const age = chosen() ? a.age : 'adult';
-    const style = chosen() ? a.style : 'male';
-    const key = age + (age === 'child' ? '' : style);
-    if (key !== galKey) { // the list only changes with age or style
-      galKey = key;
-      gallery.innerHTML = '';
-      looksFor(age, style).forEach((look, k) => {
-        const b = el('button', 'avface');
-        b.type = 'button';
-        b.dataset.look = look;
-        b.setAttribute('aria-label', `Face ${k + 1}`);
-        b.addEventListener('click', () => setPatch({ look }));
-        gallery.appendChild(b);
-      });
-    }
-    [...gallery.children].forEach((b) => {
-      b.textContent = withTone(b.dataset.look, a.tone);
-      b.setAttribute('aria-pressed', String(chosen() && a.look === b.dataset.look));
-    });
-  };
-  const refresh = () => {
-    prev.textContent = personFace(getAvatar());
-    segs.forEach(([b, key, val]) => b.setAttribute('aria-pressed', String(chosen() && getAvatar()[key] === val)));
-    toneBtns.forEach(([b, t]) => b.setAttribute('aria-pressed', String(chosen() && getAvatar().tone === t)));
-    drawGallery();
-  };
-  const setPatch = (patch) => {
-    const a = getAvatar();
-    // a new age or style keeps the face when the new list has it, otherwise cleanAvatar gives that list's first face
-    const next = { age: chosen() ? a.age : 'adult', style: chosen() ? a.style : 'male', tone: a.tone, look: chosen() ? a.look : '', ...patch };
-    if (patch.style && next.age === 'child' && !patch.look) next.look = ''; // a child's Style still picks the boy or the girl
-    setAvatar(cleanAvatar(next));
-    refresh();
-  };
-  const segs = [];
-  const mkSeg = (title, key, items) => {
-    const box = el('div', 'avrow');
-    box.appendChild(el('span', 'avlab', title));
-    const grp = el('div', 'avseg');
-    grp.setAttribute('role', 'group');
-    grp.setAttribute('aria-label', title);
-    items.forEach((it) => {
-      const b = el('button', 'avsegbtn', it.label);
-      b.type = 'button';
-      b.setAttribute('aria-label', `${title}: ${it.label}`);
-      b.addEventListener('click', () => setPatch({ [key]: it.key }));
-      segs.push([b, key, it.key]);
-      grp.appendChild(b);
-    });
-    box.appendChild(grp);
-    return box;
-  };
-  ctl.append(mkSeg('Age', 'age', AGES), mkSeg('Style', 'style', STYLES));
-  pick.append(prev, ctl);
-  const toneRow = el('div', 'avtones');
-  toneRow.setAttribute('role', 'group');
-  toneRow.setAttribute('aria-label', 'Skin tone');
-  const toneBtns = [];
-  TONE_COLORS.forEach((hex, t) => {
-    const b = el('button', 'avtone');
-    b.type = 'button';
-    const dot = el('i');
-    dot.style.background = hex;
-    b.appendChild(dot);
-    b.setAttribute('aria-label', `Skin tone ${t + 1}`);
-    b.addEventListener('click', () => setPatch({ tone: t }));
-    toneBtns.push([b, t]);
-    toneRow.appendChild(b);
-  });
-  node.append(pick, toneRow, gallery);
-  refresh();
-  return { node, refresh };
-}
-
 // Settings: your name, your avatar (a preview with age, style and skin tone rows) and your color (a dropdown button that opens a
 // panel under it with every choice visible at once).
 function openSettings() {
@@ -768,15 +640,13 @@ function openSettings() {
     sheet.classList.add('settings'); // lets a dropdown panel float over the lower part of the sheet
     sheet.appendChild(el('h2', null, 'Settings'));
 
-    // your name, avatar and colour: the same block as the Pass & Play editor
+    // your name, avatar and Favorite colour: the same block as the Pass & Play editor
     const block = buildPlayerBlock({
       getName: () => (settings.name === 'You' ? '' : settings.name),
       setName: (raw) => { settings.name = cleanName(raw); persistSettings(); },
       placeholder: 'You',
       getAvatar: () => settings.avatar,
       setAvatar: (a) => { settings.avatar = a; persistSettings(); },
-      getColor: () => settings.color,
-      setColor: (key) => { settings.color = key; persistSettings(); },
       taken: () => [],
     });
     sheet.appendChild(block.node);
@@ -820,7 +690,6 @@ function openSettings() {
     sheet.appendChild(rpRow);
 
     const refresh = () => {
-      block.refresh();
       tsBtns.forEach(([b, key]) => b.setAttribute('aria-pressed', String(settings.textSize === key)));
       rpBtns.forEach(([b, key]) => b.setAttribute('aria-pressed', String(settings.pause === key)));
     };
@@ -1045,7 +914,8 @@ function present(events, i, done) {
 /* ---------- Pass the phone: in Pass & Play a full-screen cover at every change of player ---------- */
 let coverSeat = -1; // the seat whose turn the phone was last handed over for
 let passCover = null;
-function removePassCover() { if (passCover) { passCover.remove(); passCover = null; } }
+let coverDetach = null;
+function removePassCover() { if (coverDetach) { coverDetach(); coverDetach = null; } if (passCover) { passCover.remove(); passCover = null; } }
 // Only in a game of several humans (Pass & Play), and only when the player to move changed since the last cover.
 function needsPassCover() {
   const seats = session.options.seats || [];
@@ -1062,7 +932,10 @@ function showPassCover(seatIdx) {
   cover.setAttribute('aria-modal', 'true');
   cover.setAttribute('aria-label', `Pass the phone to ${seat.name}`);
   cover.style.setProperty('--pc', seat.color || '#888');
-  cover.append(el('div', 'pcbar'), el('div', 'pclab', 'Pass the phone to'), el('div', 'pcface', seat.avatar || ''), el('div', 'pcname', seat.name), el('div', 'pcnote', 'Do not look at the screen until you take the phone.'));
+  const pcface = el('div', 'pcface'); // the large avatar: it blinks and glances (one shared animator)
+  pcface.innerHTML = avatarSVG(cleanLook(seat.avatar), { label: null });
+  coverDetach = animator.attach(pcface.querySelector('svg'));
+  cover.append(el('div', 'pcbar'), el('div', 'pclab', 'Pass the phone to'), pcface, el('div', 'pcname', seat.name), el('div', 'pcnote', 'Do not look at the screen until you take the phone.'));
   const ready = el('button', 'primary pcready', "I'm ready");
   ready.type = 'button';
   ready.addEventListener('click', () => {
@@ -1127,7 +1000,10 @@ function showGameOver() {
       const row = el('div', 'r');
       const at = r.seat !== undefined ? r.seat : st.seats.findIndex((x) => x.name === r.name);
       const custom = G.view.resultLine ? G.view.resultLine(r, st.options) : null; // a game's screen may draw its own result line (Martian Dice, Collect mode: pictures)
-      row.append(el('span', null, `${faceFor(optSeats[at], 'DEFAULT')} ${r.name}`), custom || el('span', null, `${r.total.toLocaleString('en-US')} · ${r.turns} turns`));
+      const rs = optSeats[at];
+      const who = el('span');
+      who.append(rs && !rs.isBot ? tinyHead(rs.avatar) : document.createTextNode(faceFor(rs, 'DEFAULT')), document.createTextNode(` ${r.name}`));
+      row.append(who, custom || el('span', null, `${r.total.toLocaleString('en-US')} · ${r.turns} turns`));
       list.appendChild(row);
     });
     sheet.appendChild(list);

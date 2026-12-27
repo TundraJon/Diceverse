@@ -1,6 +1,6 @@
 // Pirate Plunder view: the tile row, the dice you kept, the dice you rolled (tap one to keep all of that face), and the claim choice.
 import { renderDie, REVEAL_MS, SETTLE_MS } from '../dice.js';
-import { statusOverride } from '../avatars.js';
+import { statusOverride, faceLabel } from '../avatars.js';
 import { apply, claimOptions, coinsOf, faceValue, tileNumbers, MAP } from '../../games/plunder.js';
 
 // All the theme words live here so another skin is a small change.
@@ -121,7 +121,7 @@ export const plunderView = {
       const chip = el('div', 'cchip' + (i === view.current && !over ? ' active' : '') + (i === view.viewed ? ' viewed' : ''));
       const sw = el('i');
       sw.style.background = colorOf(view, i);
-      chip.append(sw, el('span', 'cn', `${s.face || (s.isBot ? '\u{1F916}' : '\u{1F464}')} ${s.name}`), el('b', null, `${THEME.coin}${coins}${top ? ` · ${top}` : ''}`));
+      chip.append(sw, faceLabel(s, 'cn', `${s.name}`), el('b', null, `${THEME.coin}${coins}${top ? ` · ${top}` : ''}`));
       chip.tabIndex = 0;
       chip.setAttribute('role', 'button');
       chip.setAttribute('aria-label', `${s.name}: ${coins} coins${top ? `, top tile ${top}` : ''}. Show their tiles`);

@@ -7,7 +7,8 @@ import { renderScoreStrip, renderTurnBar } from '../panels.js';
 import { isMe, statusOverride } from '../avatars.js';
 import { pointsOf, SURGE } from '../../games/chase.js';
 import { ROW_IMAGES, ROW_LABELS, ACT_IMAGES, ACT_LABELS, IMG, ensureChaseCss } from '../chase-art.js';
-import { TONE_COLORS } from '../avatars.js';
+import { DEFAULT_AVATAR } from '../avatars.js';
+import { SKIN_TONES, HAIR_COLORS } from '../avatar/avatar-core.js';
 
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -30,9 +31,10 @@ function fairyColors(opt, dress) {
     const skin = has(face, 0x1F642, 0x1F590) ? SKIN.yellow : has(face, 0x1F3DB, 0x1F441) ? SKIN.blue : has(face, 0x1F3B2) ? SKIN.green : SKIN.silver; // (a bot with an unknown face is silver, like 🤖)
     return { skin, hair: HAIR.blond };
   }
-  const m = face.match(/[\u{1F3FB}-\u{1F3FF}]/u);
-  const skin = m ? TONE_COLORS[m[0].codePointAt(0) - 0x1F3FB + 1] : SKIN.blue;
-  const hair = has(face, 0x1F9B2) ? dress : has(face, 0x1F9B0) ? HAIR.red : has(face, 0x1F9B1) ? HAIR.dark : has(face, 0x1F9B3, 0x1F474, 0x1F475, 0x1F9D3) ? HAIR.white : has(face, 0x1F471) ? HAIR.blond : HAIR.plain;
+  const av = opt.avatar && typeof opt.avatar === 'object' ? opt.avatar : DEFAULT_AVATAR; // a person's parts (an old save without them counts as not chosen)
+  if (av.age === 'none') return { skin: SKIN.blue, hair: dress }; // not chosen: the blue bald person
+  const skin = SKIN_TONES[av.tone] || SKIN.blue;
+  const hair = av.hair === 'bald' ? dress : HAIR_COLORS[av.hairColor] || HAIR.plain;
   return { skin, hair };
 }
 const seatsView = (st) => st.seats.map((s) => ({ name: s.name, isBot: s.isBot, total: s.total, turns: s.turns }));

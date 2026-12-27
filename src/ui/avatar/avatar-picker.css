@@ -1,0 +1,95 @@
+/* Diceverse avatar picker — Stage 8. Override --dv-* to theme per game. */
+.dv-picker{
+  --dv-card:#1c1f2e; --dv-card2:#23273b; --dv-pill:#343950; --dv-pill-hover:#3e4462;
+  --dv-ink:#f2f3f8; --dv-muted:#a7abc0; --dv-line:#343950;
+  --dv-blue:#4a7dff; --dv-orange:#ff9f2e; --dv-selected:#f4f5f9; --dv-selected-ink:#171a28;
+  color:var(--dv-ink); min-width:0;
+  font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.dv-picker [hidden]{display:none!important}
+.dv-picker button:focus-visible,.dv-picker input:focus-visible,
+.dv-picker textarea:focus-visible{outline:3px solid var(--dv-blue);outline-offset:2px}
+.dv-field-label{display:block;font-weight:700;margin-bottom:.45rem}
+.dv-name{width:100%;box-sizing:border-box;font:inherit;font-size:1.05rem;color:var(--dv-ink);
+  background:var(--dv-card2);border:1px solid var(--dv-line);border-radius:.8rem;
+  padding:.65rem .8rem;min-height:2.9rem}
+.dv-preview-stage{display:flex;justify-content:center;background:var(--dv-card2);
+  border:1px solid var(--dv-line);border-radius:.9rem;padding:.6rem .6rem 0;margin-top:.85rem}
+.dv-preview-stage svg{width:min(15.5rem,72vw);height:auto;display:block}
+.dv-age-style{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.85rem}
+.dv-group-label{font-weight:700;font-size:.92rem;margin-bottom:.4rem;display:block}
+.dv-segmented{display:flex;width:100%;background:var(--dv-card2);border:1px solid var(--dv-line);
+  border-radius:999px;padding:.22rem;gap:.15rem;box-sizing:border-box}
+.dv-segmented button{flex:1;border:0;background:transparent;color:var(--dv-muted);
+  font-weight:700;font-size:.9rem;padding:.4rem .3rem;min-height:2.75rem;
+  border-radius:999px;white-space:nowrap}
+.dv-segmented button[aria-pressed="true"]{background:var(--dv-selected);color:var(--dv-selected-ink)}
+.dv-tab-bar{display:flex;gap:.55rem;max-width:100%;overflow-x:auto;overflow-y:hidden;
+  padding:.15rem .15rem .7rem;margin:.85rem -.15rem 0;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.dv-tab-bar::-webkit-scrollbar{display:none}
+.dv-part-tab{display:flex;align-items:center;flex:0 0 auto;min-height:3.35rem;
+  background:var(--dv-pill);border:1px solid transparent;border-radius:999px;
+  padding:.22rem .28rem .22rem .95rem;transition:background .15s ease}
+.dv-part-tab:hover{background:var(--dv-pill-hover)}
+.dv-part-tab.selected{background:var(--dv-selected)}
+.dv-tab-select{border:0;background:transparent;color:var(--dv-muted);font-weight:700;
+  font-size:1rem;padding:.45rem .2rem .45rem 0;min-height:2.75rem;white-space:nowrap;
+  border-radius:999px}
+.dv-part-tab.selected .dv-tab-select{color:var(--dv-selected-ink)}
+.dv-tab-lock{width:2.55rem;height:2.55rem;min-height:2.55rem;flex:none;padding:0;
+  display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#8b90a7}
+.dv-tab-lock:hover{background:rgba(255,255,255,.09)}
+.dv-part-tab.selected .dv-tab-lock{color:#6d7285}
+.dv-part-tab.selected .dv-tab-lock:hover{background:rgba(0,0,0,.07)}
+.dv-tab-lock svg{width:1.28rem;height:1.28rem;flex:none}
+.dv-tab-lock .dv-shackle-open{display:block}
+.dv-tab-lock .dv-shackle-closed{display:none}
+.dv-tab-lock[aria-pressed="true"],
+.dv-part-tab.selected .dv-tab-lock[aria-pressed="true"]{color:var(--dv-orange)}
+.dv-tab-lock[aria-pressed="true"] .dv-shackle-open{display:none}
+.dv-tab-lock[aria-pressed="true"] .dv-shackle-closed{display:block}
+.dv-part-panel{padding-top:.2rem}
+.dv-options{display:flex;flex-wrap:wrap;gap:.35rem}
+.dv-color-options{flex-wrap:nowrap;gap:.35rem}
+.dv-opt{display:inline-flex;align-items:center;gap:.3rem;border:1px solid transparent;
+  background:var(--dv-pill);color:var(--dv-ink);font-weight:600;font-size:.8rem;
+  line-height:1.15;border-radius:999px;padding:.25rem .5rem;min-height:max(36px,1.9rem)}
+.dv-opt:hover{background:var(--dv-pill-hover)}
+.dv-opt[aria-pressed="true"]{background:var(--dv-selected);color:var(--dv-selected-ink)}
+.dv-color-opt{flex:1 1 0;min-width:0;position:relative;overflow:hidden;
+  height:max(44px,2.75rem);min-height:max(44px,2.75rem);padding:0;
+  border:2px solid rgba(255,255,255,.28);border-radius:.8rem;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.dv-color-opt[aria-pressed="true"]{border-color:rgba(255,255,255,.85);
+  box-shadow:0 0 0 2px var(--dv-card),0 0 0 5px var(--dv-blue),inset 0 0 0 1px rgba(0,0,0,.18)}
+.dv-color-opt.taken::after{content:"";position:absolute;left:-25%;right:-25%;top:50%;
+  height:3px;margin-top:-1.5px;transform:rotate(-38deg);
+  background:rgba(16,18,28,.92);box-shadow:0 0 0 1px rgba(255,255,255,.55)}
+.dv-opt:disabled{opacity:.48;cursor:not-allowed}
+.dv-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;margin-top:.85rem}
+@media (max-width:20rem){.dv-actions{grid-template-columns:1fr}}
+.dv-action-btn{border:0;border-radius:1rem;background:var(--dv-pill);color:var(--dv-ink);
+  font-weight:800;font-size:1rem;padding:.75rem .6rem;min-height:3.6rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem}
+.dv-action-btn.dv-primary{background:var(--dv-blue)}
+.dv-action-btn small{font-size:.76rem;font-weight:700;color:rgba(255,255,255,.72)}
+.dv-action-status{margin:.75rem 0 0;padding:.65rem .8rem;border-radius:.8rem;
+  background:var(--dv-card2);border:1px solid var(--dv-line);font-size:.92rem;
+  line-height:1.45;overflow-wrap:anywhere}
+.dv-action-status.success{border-color:#2f7d55;background:#173327}
+.dv-action-status.error{border-color:#a34444;background:#3a1d24}
+.dv-code-box,.dv-paste-box{margin-top:.75rem}
+.dv-code-box label,.dv-paste-box label{display:block;font-weight:700;margin-bottom:.45rem}
+.dv-code,.dv-paste{width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;
+  color:var(--dv-ink);background:var(--dv-card2);border:1px solid var(--dv-line);
+  border-radius:.8rem;padding:.65rem .8rem;min-height:2.9rem;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.dv-paste{min-height:3.4rem;resize:vertical}
+.dv-paste::placeholder{color:#767c96}
+.dv-paste-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.55rem}
+.dv-paste-actions button{border:0;border-radius:999px;background:var(--dv-pill);
+  color:var(--dv-ink);font-weight:700;padding:.5rem 1rem;min-height:2.75rem}
+.dv-paste-actions button.dv-primary{background:var(--dv-blue)}
+@media (prefers-reduced-motion:reduce){.dv-part-tab{transition:none}}
+.dv-none-note{margin:.1rem 0 .55rem;color:var(--dv-muted);font-size:.88rem;line-height:1.4}

@@ -1,6 +1,6 @@
 // Deep Dive view: the air, the line of chips as a snake with a path line and depth bands, the divers, the dice and the choices.
 import { renderDie, REVEAL_MS, SETTLE_MS } from '../dice.js';
-import { statusOverride } from '../avatars.js';
+import { statusOverride, faceLabel } from '../avatars.js';
 import { DIVER, SUBMARINE } from '../diver.js';
 import { points, pipsOf, canTurnBack } from '../../games/dive.js';
 import { ensureSinkerSprite } from '../sinker-art.js';
@@ -21,8 +21,8 @@ const SHAPES = {
   3: { c: '#e0a82e', clip: 'polygon(50% 4%,96% 38%,78% 94%,22% 94%,4% 38%)' },
   4: { c: '#d1495b', clip: 'polygon(25% 6%,75% 6%,98% 50%,75% 94%,25% 94%,2% 50%)' },
 };
-const SKIN = ['#ffcc4d', '#f7dece', '#f3d2a2', '#d5ab88', '#af7e57', '#7c533e']; // the avatar's skin-tone modifier picks one; none is yellow
-const skinOf = (face) => { const m = /[\u{1F3FB}-\u{1F3FF}]/u.exec(face || ''); return m ? SKIN[m[0].codePointAt(0) - 0x1F3FA] : SKIN[0]; };
+const SKIN = ['#ffcc4d', '#f7dece', '#f3d2a2', '#d5ab88', '#af7e57', '#7c533e']; // the avatar's skin tone picks one; tone 0 and not chosen are yellow
+const skinOf = (seat) => { const a = seat && !seat.isBot ? seat.avatar : null; return a && a.age !== 'none' && Number.isInteger(a.tone) && SKIN[a.tone] ? SKIN[a.tone] : SKIN[0]; }; // a person's skin tone; a bot or a person who has not chosen gets the default yellow
 const SEAT_COLORS = ['#3b82f6', '#22a55b', '#e5484d', '#f59e0b'];
 const colorOf = (view, i) => view.seats[i].color || SEAT_COLORS[i];
 const PIPS = [1, 1, 2, 2, 3, 3];
@@ -161,7 +161,7 @@ export const diveView = {
       const chip = el('div', 'cchip' + (i === view.current && !over ? ' active' : ''));
       const sw = el('i');
       sw.style.background = colorOf(view, i);
-      chip.append(sw, el('span', 'cn', `${s.face || (s.isBot ? '\u{1F916}' : '\u{1F464}')} ${s.name}`), el('b', null, `${view.pts[i]}${carriedCount(view, i) ? ` · \u{1F392}${carriedCount(view, i)}` : ''}`));
+      chip.append(sw, faceLabel(s, 'cn', `${s.name}`), el('b', null, `${view.pts[i]}${carriedCount(view, i) ? ` · \u{1F392}${carriedCount(view, i)}` : ''}`));
       chip.setAttribute('aria-label', `${s.name}: ${view.pts[i]} points, carrying ${carriedCount(view, i)}`);
       ui.chips.appendChild(chip);
     });
@@ -186,7 +186,7 @@ export const diveView = {
     subimg.setAttribute('role', 'img');
     subimg.setAttribute('aria-label', 'Submarine');
     subb.appendChild(subimg);
-    view.divers.forEach((d, i) => { if (d.pos === 0) subb.appendChild(diver(colorOf(view, i), skinOf(view.seats[i].face), false, `${view.seats[i].name}${d.back ? ' is back on board' : ' is on the sub'}`, d.back ? 'insub back' : 'insub')); });
+    view.divers.forEach((d, i) => { if (d.pos === 0) subb.appendChild(diver(colorOf(view, i), skinOf(view.seats[i]), false, `${view.seats[i].name}${d.back ? ' is back on board' : ' is on the sub'}`, d.back ? 'insub back' : 'insub')); });
     ui.path.appendChild(subb);
     const n = view.line.length;
     for (let r = 0; r * 8 < n; r++) {
@@ -211,7 +211,7 @@ export const diveView = {
           const d = view.divers[who];
           const rtl = r % 2 === 1; // a right-to-left row: deeper is to the left
           const faceRight = (d.dir === 'down') !== rtl;
-          cell.appendChild(diver(colorOf(view, who), skinOf(view.seats[who].face), !faceRight, `${view.seats[who].name}, ${d.dir === 'down' ? 'diving deeper' : 'heading back to the sub'}`));
+          cell.appendChild(diver(colorOf(view, who), skinOf(view.seats[who]), !faceRight, `${view.seats[who].name}, ${d.dir === 'down' ? 'diving deeper' : 'heading back to the sub'}`));
         }
         cells.push(cell);
       }

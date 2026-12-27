@@ -4,7 +4,7 @@
 // from the game state at the end of the presentation.
 import { renderDie, REVEAL_MS, SETTLE_MS } from '../dice.js';
 import { renderScoreStrip, renderTurnBar } from '../panels.js';
-import { isMe, statusOverride } from '../avatars.js';
+import { isMe, statusOverride, faceLabel } from '../avatars.js';
 import { FACES, DICE, availableTypes, turnScore } from '../../games/martian.js';
 import { FACE_CLASSES, NAMES, PLURAL, ensureMartianCss } from '../martian-art.js';
 
@@ -47,7 +47,7 @@ function renderGoalChips(container, view, add) {
   view.seats.forEach((s, i) => {
     const chip = el('div', 'chip' + (i === view.current ? ' active' : ''));
     const name = el('div', 'name');
-    name.append(el('span', null, `${s.face || (s.isBot ? '\u{1F916}' : '\u{1F464}')} ${s.name}`), el('span', null, `${s.turns} turn${s.turns === 1 ? '' : 's'}`));
+    name.append(faceLabel(s, null, `${s.name}`), el('span', null, `${s.turns} turn${s.turns === 1 ? '' : 's'}`));
     const row = el('div', 'mdgot');
     KINDS.forEach((t) => {
       const full = s.got[t] >= view.each;
@@ -213,7 +213,7 @@ export const martianView = {
       ui.duelBox.appendChild(el('div', 'mdlab', 'Death Ray Duel: more death rays wins'));
       view.duel.seats.forEach((i) => {
         const line = el('div', 'mdduelrow');
-        line.appendChild(el('span', 'mdduelname', `${view.seats[i].face || (view.seats[i].isBot ? '\u{1F916}' : '\u{1F464}')} ${view.seats[i].name}`));
+        line.appendChild(faceLabel(view.seats[i], 'mdduelname', `${view.seats[i].name}`));
         const row = el('div', 'mddice kept');
         const roll = view.duel.rolls && view.duel.rolls.find((r) => r.seat === i);
         if (roll) roll.dice.forEach((f) => row.appendChild(dieOf(f, ctx, ctx.tumble)));

@@ -1,7 +1,7 @@
 // Yacht view: five tappable dice (tap = hold), a roll counter, and the category sheet.
 import { renderDie, REVEAL_MS, SETTLE_MS } from '../dice.js';
 import { renderTurnBar } from '../panels.js';
-import { isMe, statusOverride } from '../avatars.js';
+import { isMe, statusOverride, faceLabel } from '../avatars.js';
 import { RULESETS, RULESET_IDS, UPPER_KEYS, UPPER_TARGET, categoryList, potential, totals, comparisonRows } from '../../blocks/category-sheet.js';
 
 const el = (tag, cls, text) => {
@@ -98,7 +98,7 @@ export const yachtView = {
     ui.scores.innerHTML = '';
     view.seats.forEach((sd, i) => {
       const chip = el('div', 'cchip' + (i === view.current && !session.isOver() ? ' active' : '') + (i === view.viewSeat ? ' viewed' : ''));
-      chip.append(el('span', 'cn', `${sd.face || (sd.isBot ? '\u{1F916}' : '\u{1F464}')} ${sd.name} \u00b7 ${sd.turns} turn${sd.turns === 1 ? '' : 's'}`), el('b', null, String(sd.total)));
+      chip.append(faceLabel(sd, 'cn', `${sd.name} \u00b7 ${sd.turns} turn${sd.turns === 1 ? '' : 's'}`), el('b', null, String(sd.total)));
       chip.tabIndex = 0;
       chip.setAttribute('role', 'button');
       chip.setAttribute('aria-label', `Show ${sd.name}'s card, total ${sd.total}`);

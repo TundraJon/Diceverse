@@ -13,7 +13,7 @@ const result = await build({
 });
 
 const js = result.outputFiles[0].text.replace(/<\/script>/gi, '<\\/script>');
-const css = readFileSync('src/ui/theme.css', 'utf8');
+const css = readFileSync('src/ui/theme.css', 'utf8') + '\n' + readFileSync('src/ui/avatar/avatar-picker.css', 'utf8');
 const template = readFileSync('src/shell/index.template.html', 'utf8');
 
 const html = template
