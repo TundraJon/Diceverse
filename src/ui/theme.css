@@ -283,6 +283,12 @@ body.fast .cover { transition: none; }
 /* Settings (name and avatar), the menu's gear button, and the one-line talk/thinking text */
 .screen { position: relative; }
 .gear { position: absolute; top: 12px; right: 16px; z-index: 2; width: 44px; height: 44px; padding: 0; border-radius: 22px; background: rgba(255,255,255,0.08); border: 1px solid var(--line); font-size: 1.3rem; }
+.ver { font-size: 0.75rem; color: var(--muted); white-space: nowrap; font-weight: 600; } /* the version, (v0.12): left of the gear on the menu, at the right end of the Settings title */
+.screen > .ver { position: absolute; top: 12px; right: 68px; line-height: 44px; z-index: 2; }
+/* where the title would run into it (narrow phone, large text) the version moves under the gear instead */
+@media (max-width: 380px) { html[data-text="larger"] .screen > .ver { top: 57px; right: 16px; line-height: 1.2; } }
+@media (max-width: 340px) { html[data-text="large"] .screen > .ver { top: 57px; right: 16px; line-height: 1.2; } }
+.sheet h2.withver { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sheet.settings { overflow-y: auto; gap: 8px; } /* a little tighter so the avatar picker still fits at 320x640 */
 .setrow { display: flex; align-items: center; gap: 10px; }
 .setrow label { font-weight: 700; color: var(--muted); }

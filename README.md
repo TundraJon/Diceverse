@@ -1481,3 +1481,15 @@ Clean-up after the new avatars (Build Log 126), as the user approved ("1 and 3")
 - [x] `src/shell/main.js`: removed the unused `firstFreeColor` import. `src/ui/avatars.js`: `faceNode` is no longer exported (only `faceLabel` uses it).
 
 Verification (scratch scripts, none committed): the same checks as Build Log 126 pass again (settings and Players pickers, Pass & Play, cover, fairy, all 12 games, results list, chips at 390/360/320); 0 JS errors; the Text size and Result pause rows were looked at in a screenshot. Not changed (not asked): Farkle code (Planner 28), the Martian Emoji option (Planner 30), `cleanName` and `cleanRosterName` (two similar functions), `avatar-png.js` (unused).
+
+
+## Build Log 128 (completed)
+
+Version number on screen, v0.12 (the user's request; the start number is the user's choice).
+
+- [x] `src/shell/version.js` (new): `APP_VERSION = '0.12'` is the only place the number is written; `versionTag()` gives the `(v0.12)` text. The menu and the Settings title bar both call it.
+- [x] `src/shell/main.js`: the menu shows it in the top right just left of the gear; the Settings title is now a bar with the title on the left and the version at the right end.
+- [x] `src/ui/theme.css`: `.ver` (0.75 rem = 12 px at Normal, grows with Text size). *(Added by Claude. Change before authorizing if wanted.)* On a narrow phone with large text (380 px and less at Larger, 340 px and less at Large) the title would run into it, so there it sits under the gear instead.
+- [x] `CLAUDE.md`: one line added under Commits: every build commit raises `APP_VERSION` by 0.01; README-only commits do not; say the new number in the Log. (Added at the user's request, 2026-12-27.)
+
+Verification (scratch script, none committed): at 390/360/320 with Normal/Large/Larger the menu shows `(v0.12)`, at least 12 px, on screen, not over the title, the logo, the panel or the gear, no sideways scroll; the Settings title bar shows it at the right end without touching the title; the avatar checks of Build Log 126 pass again; 0 JS errors; screenshots looked at (menu and Settings at 320/Larger). Not checked: a real phone.

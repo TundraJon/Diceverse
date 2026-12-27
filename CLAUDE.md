@@ -31,6 +31,7 @@
 - Message: summary line, then why.
 - Trailers: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and `Claude-Session: https://claude.ai/code/session_011v4A5NmtWUJioYkDSRaSR2`
 - Two commands: commit, then `git push origin HEAD:main`.
+- Version: every build commit raises `APP_VERSION` in `src/shell/version.js` by 0.01 (v0.12, v0.13...). README-only commits do not. Say the new number in the Log.
 
 ## Verification
 - Drive the real app. Scratch tests never committed. Helpers: `tests-helpers.cjs`.

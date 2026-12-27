@@ -6,6 +6,7 @@ import { createScheduler } from '../core/scheduler.js';
 import { decide, thinkMs, PRESETS } from '../ai/brain.js';
 import { loadSave, writeSave, clearSave, loadSettings, writeSettings, loadBest, updateBest, storageAvailable } from './save.js';
 import { createMoods } from './moods.js';
+import { versionTag } from './version.js';
 import { ROLL_MS, startThrow, beginDice } from '../ui/dice.js';
 import { drawOpponents, AI_ROSTER } from '../ai/roster.js';
 import { MAX_ROSTER, MIN_PLAYERS, cleanRoster, cleanOrder, cleanRosterName, listPlayers, displayName, playingCount, takenColors, enforceMax, fixColorClashes, nextId, moveBefore, rotateToFirst, rollForFirst, seatsFor } from './roster.js';
@@ -167,6 +168,7 @@ function renderMenu() {
   gear.setAttribute('aria-label', 'Settings');
   gear.addEventListener('click', openSettings);
   screen.appendChild(gear);
+  screen.appendChild(versionTag()); // (v0.12), just left of the gear
   const hero = el('div', 'hero');
   hero.append(el('div', 'logo', '🎲'), el('h1', null, 'DiceVerse'), el('p', null, 'dice companion'));
   screen.appendChild(hero);
@@ -638,7 +640,9 @@ function confirmResetDefaults(after) {
 function openSettings() {
   openSheet((sheet, close) => {
     sheet.classList.add('settings'); // lets a dropdown panel float over the lower part of the sheet
-    sheet.appendChild(el('h2', null, 'Settings'));
+    const title = el('h2', 'withver', 'Settings'); // the version sits at the right end of the title bar
+    title.appendChild(versionTag());
+    sheet.appendChild(title);
 
     // your name, avatar and Favorite colour: the same block as the Pass & Play editor
     const block = buildPlayerBlock({
