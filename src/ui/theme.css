@@ -286,20 +286,6 @@ body.fast .cover { transition: none; }
 .sheet.settings { overflow-y: auto; gap: 8px; } /* a little tighter so the avatar picker still fits at 320x640 */
 .setrow { display: flex; align-items: center; gap: 10px; }
 .setrow label { font-weight: 700; color: var(--muted); }
-.namefield { flex: 1; min-width: 0; min-height: 48px; background: #0b2b21; color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; font: inherit; font-size: 16px; }
-.namefield::placeholder { color: var(--muted); opacity: 0.7; }
-.ddrow { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.ddrow.one { grid-template-columns: 1fr; }
-.ddrow.inrow { flex: 1; min-width: 0; position: static; } /* the colour row: the dropdown panel is positioned against .colorrow */
-.colorrow { position: relative; }
-.ddbtn { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 10px; background: rgba(255,255,255,0.08); border: 1px solid var(--line); border-radius: 12px; font-size: 1.5rem; line-height: 1; }
-.ddbtn .ddc { font-size: 0.9rem; color: var(--muted); }
-.ddbtn .sw { display: block; width: 24px; height: 24px; border-radius: 6px; }
-.ddpanel { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 6; background: #0b2b21; border: 1px solid var(--line); border-radius: 12px; padding: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
-.clgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.swbtn { min-height: 44px; padding: 0; background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 12px; display: grid; place-items: center; }
-.swbtn i { display: block; width: 26px; height: 26px; border-radius: 6px; }
-.swbtn[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(251,191,36,0.4); }
 
 /* Speech bubble under the talking bot's chip */
 .talkbubble { position: absolute; z-index: 8; background: #fff6df; color: #2a1d10; border-radius: 12px; padding: 6px 10px; font-size: 0.85rem; line-height: 1.3; box-shadow: 0 4px 12px rgba(0,0,0,0.5); pointer-events: none; animation: bubbleIn 0.15s ease; }
@@ -606,12 +592,7 @@ button.hrlgroup { cursor: pointer; }
 .hrlpeek.on { background: #115e59; }
 @media (prefers-reduced-motion: reduce) { .hrlrow.pulse { animation: none; } }
 
-/* Settings avatar picker: a preview, age and style rows, six skin tone swatches */
-.avpick { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: stretch; }
-.avprev { width: 100px; display: grid; place-items: center; font-size: 72px; line-height: 1; background: #0b2b21; border: 1px solid var(--line); border-radius: 14px; }
-html[data-text="larger"] .avprev { width: 84px; font-size: 60px; } /* the face is a picture, not text: it keeps its size; at the largest text the buttons beside it need the room */
-.avctl { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.avrow { display: flex; flex-direction: column; gap: 3px; }
+/* Settings rows: the segmented buttons of Text size and Result pause */
 .avlab { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
 .avseg { display: flex; gap: 6px; }
 .avsegbtn { flex: 1; min-width: 0; min-height: 44px; padding: 0 4px; font-size: 0.85rem; font-weight: 700; background: rgba(255,255,255,0.08); border: 1px solid var(--line); border-radius: 10px; }
@@ -619,16 +600,8 @@ html[data-text="larger"] .avprev { width: 84px; font-size: 60px; } /* the face i
 .tsrow .avseg { flex: 1; }
 .rprow { flex-wrap: wrap; } /* the Result pause row: its label is longer, so the buttons drop to a second line when they do not fit beside it */
 .rprow .avseg { flex: 1 1 12em; }
-.avtones { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-.avtone { min-height: 44px; padding: 0; display: grid; place-items: center; background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 12px; }
-.avtone i { display: block; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.35); }
-.avtone[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(251,191,36,0.5); }
-.avgal { container-type: inline-size; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
-.avface { aspect-ratio: 1; padding: 0; display: grid; place-items: center; font-size: calc((100cqw - 28px) / 8 * 0.66); line-height: 1; background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 8px; } /* a face is a picture: it scales with the cell, not with the Text size */
-.avface[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(251,191,36,0.5); }
 
 /* Pass & Play: the stored players under the Mode buttons */
-.avwrap { display: flex; flex-direction: column; gap: 8px; }
 .plblock { display: flex; flex-direction: column; gap: 8px; }
 .pl { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; padding: 4px 10px 4px 8px; background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 999px; }
 .pl .swatch { flex: none; width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.25); }

@@ -8,7 +8,7 @@ import { loadSave, writeSave, clearSave, loadSettings, writeSettings, loadBest, 
 import { createMoods } from './moods.js';
 import { ROLL_MS, startThrow, beginDice } from '../ui/dice.js';
 import { drawOpponents, AI_ROSTER } from '../ai/roster.js';
-import { MAX_ROSTER, MIN_PLAYERS, cleanRoster, cleanOrder, cleanRosterName, listPlayers, displayName, playingCount, takenColors, enforceMax, fixColorClashes, firstFreeColor, nextId, moveBefore, rotateToFirst, rollForFirst, seatsFor } from './roster.js';
+import { MAX_ROSTER, MIN_PLAYERS, cleanRoster, cleanOrder, cleanRosterName, listPlayers, displayName, playingCount, takenColors, enforceMax, fixColorClashes, nextId, moveBefore, rotateToFirst, rollForFirst, seatsFor } from './roster.js';
 import { flatDieSvg } from '../ui/freighter-art.js';
 import { DEFAULT_AVATAR, cleanLook, seatColors, cleanName, isMe, faceFor, tinyHead } from '../ui/avatars.js';
 import { FAVORITES, avatarSVG } from '../ui/avatar/avatar-core.js';

@@ -42,7 +42,7 @@ export function tinyHead(look) {
   return wrap;
 }
 // A seat's face as a node: the tiny head for a person, the emoji for a bot. `seat.avatar` is the look of a person; `seat.face` is the emoji a view got from the shell.
-export function faceNode(seat) {
+function faceNode(seat) {
   if (seat && !seat.isBot) return tinyHead(seat.avatar);
   const t = document.createElement('span');
   t.textContent = (seat && seat.face) || '\u{1F916}';
