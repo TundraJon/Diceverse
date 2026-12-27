@@ -21,7 +21,7 @@ _Empty — nothing queued right now._
 
 ## Build Planner
 
-### Planner 31 — Martian Dice: Roll Again / Stop buttons sit below the bottom of the screen on the user's phone (reported 2026-12-27; not authorized to build)
+### Planner 31 — Martian Dice: Roll Again / Stop buttons sit below the bottom of the screen on the user's phone (reported 2026-12-27; SOLVED the same day: restarting the app fixed it; no code change, nothing to build; kept as a note in case it comes back, which would point to a phone viewport (`100dvh`) glitch)
 The user's screenshot (a phone about 411 x 824 CSS px of visible screen, Pig-style flex layout) shows the two buttons cut off at the bottom, with an empty gap above them. Not reproduced: in Chrome at 411x824 the old build (5f5e525, before the avatars) and the current build give the same layout (buttons at 744 to 808 of 824). The page is `min-height: 100dvh` and the buttons are pushed to the bottom by the flex layout, so if the phone's `100dvh` is taller than the visible area (about 56 px taller in the screenshot) the buttons fall below it. To find out: does it happen in the other games, in the installed app and in a browser tab, and does scrolling reveal the buttons. A likely fix is to make the turn bar `position: sticky; bottom: 0` (as Yacht has) or to size the screen with `100%` instead of `100dvh`; neither is chosen yet.
 
 ### Planner 30 — Martian Dice "Emoji" faces option: the user decided to KEEP it ("they are funny", 2026-12-27); do not remove it. The text below is only for the record (it was planned as temporary, 2026-12-02)
