@@ -10,9 +10,9 @@ Every spoken line, by bot, as of Build 89. Nothing here is waiting on a decision
 | GREETING | once per game, as the bot's first turn starts (only Deuce has one) | speech bubble, 3.5 s |
 | DEFAULT (openers) | the start of a bot's "talk turn" (every 2nd or 3rd turn of its own) | speech bubble |
 | HANDOFF | as the dice pass to a **human**, after a bot's talk turn (only Pip, Snake and Deuce have them); dropped if the speech slot is not free within 1.5 s; never said to another bot or after a quiet turn | speech bubble |
-| NERVOUS | the first roll with a lot at stake (Pig 20+ turn points, Farkle 1000+, Cliffhanger all 3 markers, Space Salvage one hit from ending, Shut the Box 6 or less open) | speech bubble |
-| SHOCKED | a bust, farkle, blown turn, no move, lost dice or penalty | speech bubble |
-| WINNING | a big bank (Pig 20+, Farkle 1000+, ...), a column won, box shut, challenge won, row locked, round won, a big Yacht score, and game win | speech bubble |
+| NERVOUS | the first roll with a lot at stake (Pig 20+ turn points, Cliffhanger all 3 markers, Space Salvage one hit from ending, Shut the Box 6 or less open) | speech bubble |
+| SHOCKED | a bust, blown turn, no move, lost dice or penalty | speech bubble |
+| WINNING | a big bank (Pig 20+, ...), a column won, box shut, challenge won, row locked, round won, a big Yacht score, and game win | speech bubble |
 | RELIEVED | a bank after being nervous | speech bubble |
 | Game over | the winner says WINNING, or a bot says SHOCKED if a human wins | always said |
 

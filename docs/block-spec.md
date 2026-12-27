@@ -46,12 +46,11 @@ UI animation, haptics, the game log, and bot personality lines all subscribe to 
 ### 4.2 Roll flow (pick one per game)
 - **RollAll:** roll the whole pool.
 - **RerollBudget:** N rolls per turn, hold any dice between rolls (Yacht).
-- **SetAside:** after each roll set aside at least one scoring die, roll the rest; "hot dice" refresh when all are used (Farkle).
+- **SetAside:** after each roll set aside at least one scoring die, roll the rest; "hot dice" refresh when all are used.
 - **DrawRoll:** draw k dice from a bag, roll them, replace some (Zombie-style).
 
 ### 4.3 Resolve and score (pick one or more)
 - **CategorySheet:** categories with `score(dice)`, each usable once, optional bonus.
-- **ComboTable:** list of `{pattern, points}` (Farkle).
 - **SumTarget:** hit or beat a number (Pickomino-style).
 - **FaceCount:** count of a target face (Liar's Dice).
 - **Sheet engine:** grid of cells with marking constraints (roll-and-write).
@@ -76,7 +75,6 @@ Hooks the game supplies: `selectRule`, `resolveRule`, `bustRule`, `bankRule`. Th
 | Game | Dice | Roll flow | Resolve/score | Bust / bank | End | Specifics |
 |---|---|---|---|---|---|---|
 | **Yacht** | 5d6 | RerollBudget (3) | CategorySheet, 12 categories | none | 12 rounds | Ones-Sixes, Full House, Four of a Kind, Little Straight, Big Straight, Choice, Yacht. Variants (Generala, Balut) are the same module with different category lists. |
-| **Farkle** | 6d6 | SetAside + hot dice | ComboTable | bust = no scoring dice; bank | race to 10,000 | Many house variants (entry threshold, combo values). Expose as options. |
 | **Pig** | 1d6 | RollAll | sum | bust on 1; bank | race to 100 | Variants: two-dice Pig, Hog. Cheapest game; also the tutorial. |
 | **Zombie-style** (original theme) | bag of 13 dice, 3 kinds | DrawRoll | FaceCount of "good" faces | 3 bad faces = bust; bank | first to 13 | Kinds differ in risk. Sibling variant: Martian-style. |
 | **Column climb** (Can't Stop-style) | 4d6 | RollAll then split into 2 pairs | Tracks (columns) | no valid pair = bust; bank locks markers | first to 3 columns | 11 columns (sums 2-12), uneven lengths, 3 temp markers per turn. |
@@ -88,20 +86,19 @@ Hooks the game supplies: `selectRule`, `resolveRule`, `bustRule`, `bankRule`. Th
 
 ## 6. Overlap matrix
 
-| Block | Yacht | Farkle | Pig | Zombie | Climb | Dive | Worm | Liar | Box | R&W |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Dice pool | x | x | x | x | x | x | x | x | x | x |
-| RerollBudget | x | | | | | | | | | |
-| SetAside | | x | | | | | x | | | |
-| DrawRoll | | | | x | | | | | | |
-| CategorySheet | x | | | | | | | | | |
-| ComboTable | | x | | | | | | | | |
-| Push loop | | x | x | x | x | x | x | | | |
-| Sheet engine | | | | | | | | | | x |
-| Hidden info | | | | | | | | x | | |
-| Own board | | | | | x | x | x | x | x | x |
+| Block | Yacht | Pig | Zombie | Climb | Dive | Worm | Liar | Box | R&W |
+|---|---|---|---|---|---|---|---|---|---|
+| Dice pool | x | x | x | x | x | x | x | x | x |
+| RerollBudget | x | | | | | | | | |
+| SetAside | | | | | | x | | | |
+| DrawRoll | | | x | | | | | | |
+| CategorySheet | x | | | | | | | | |
+| Push loop | | x | x | x | x | x | | | |
+| Sheet engine | | | | | | | | | x |
+| Hidden info | | | | | | | x | | |
+| Own board | | | | x | x | x | x | x | x |
 
-Six of ten games share the push loop. That is where the biggest saving is.
+Five of nine games in this table share the push loop. That is where the biggest saving is.
 
 ## 7. UI panel library
 
@@ -129,7 +126,7 @@ Panels are reusable; a game's config lists which ones it uses.
 ## 9. Persistence and testing
 
 - State and action log are JSON. Autosave after every action; resume from last state. Seed + log = replay (also enables a final-roll slow-motion replay).
-- **Rules tests (no UI):** simulate thousands of bot-vs-bot games per recipe; check invariants (scores never negative, game always terminates) and known probabilities (for example Pig average turn behavior, Farkle bust rates by dice count).
+- **Rules tests (no UI):** simulate thousands of bot-vs-bot games per recipe; check invariants (scores never negative, game always terminates) and known probabilities (for example Pig average turn behavior).
 - **UI tests:** Playwright per CLAUDE.md, driving the real UI against realistic state, zero JS errors as the bar.
 
 ## 10. Proposed layout (not built)
@@ -137,7 +134,7 @@ Panels are reusable; a game's config lists which ones it uses.
 ```
 src/core/      rng, engine loop, events, players/turns
 src/blocks/    dice-pool, roll-flows, scoring, push-loop, sheet-engine
-src/games/     one recipe file per game (yacht.js, farkle.js, ...)
+src/games/     one recipe file per game (yacht.js, ...)
 src/ai/        brain, risk model, bluff layer, personalities
 src/ui/        panels, theme, animation
 src/shell/     menu, house rules, stats, saves
@@ -157,8 +154,7 @@ docs/          reference material
 2. House rules: curated, about 3 to 5 per game.
 3. First slice: core + dice pool + Pig (specified as Queue 1 in README.md).
 
-### Implementation notes (after Farkle, Build Log 7)
-- ComboTable is implemented as `src/blocks/combo-table.js`; Farkle shares only `bust`, `bank`, `freshTurn` with the push-loop block (its SET_ASIDE phase needs its own roll flow).
+### Implementation notes (from Build Log 7)
 - The bot brain is now generic: games supply `candidatePlans`, `rollout`, `shortcut` and `botHints`.
 - Actions may carry payloads (`ids`); the engine log stores full actions.
 - CategorySheet is implemented as `src/blocks/category-sheet.js` (Yacht, Build Log 13); the hold-and-reroll flow is part of `src/games/yacht.js` (ROLL carries the dice to re-roll).

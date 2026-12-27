@@ -1495,3 +1495,13 @@ All the Farkle code is deleted (Planner 28, now removed from the Planner), v0.13
 Not changed: the Farkle mentions in `docs/block-spec.md` and `docs/bot-lines-review.md` (design history; the user can say if they should go), and old Build Log entries (append-only). An old Farkle setting or saved game on a phone is ignored (a stored `game: farkle` opens on Pig).
 
 Verification (scratch scripts, none committed): `preflight` clean; `grep -ri farkle src` finds nothing; a stored `game: farkle` setting and a junk Farkle save open on Pig without errors; the menu shows (v0.13) and the 12 games; all 12 games start with a tiny head and 0 JS errors; the Yacht rules sheet table is still styled; the avatar checks of Build Log 126 pass again. Not checked: a real phone.
+
+
+## Build Log 130 (completed)
+
+The Farkle mentions are removed from the two design docs (the user's request after Build Log 129). Docs only: no code change, so `APP_VERSION` stays 0.13.
+
+- [x] `docs/block-spec.md`: the Farkle game row, the Farkle column of the overlap matrix and the ComboTable row (only Farkle used it), the ComboTable bullet, the Farkle part of the Build Log 7 implementation notes, and the Farkle words in three other lines. The sentence under the matrix now says five of nine games share the push loop (it said six of ten).
+- [x] `docs/bot-lines-review.md`: Farkle removed from the Nervous, Shocked and Winning lines.
+
+Verification: `grep -ri farkle docs src` finds nothing (only old Build Log entries in this README keep the word). Not checked: the rest of `block-spec.md` still says "ten games" in places; left as it is.
