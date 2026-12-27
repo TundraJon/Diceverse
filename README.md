@@ -17,7 +17,22 @@ Rules of engagement (standing rule, lifecycle, commit discipline, verification a
 
 ## Build Queue
 
-_Empty — nothing queued right now._
+### Queue 126 — New SVG avatars replace the emoji avatars (NOT YET AUTHORIZED; waiting for "go ahead and build it")
+
+The user rebuilt the avatar builder without emoji (files from the user: `avatar-core.js`, `avatar-picker.js`, `avatar-picker.css`, `avatar-animation.js`, optional `avatar-png.js`, API in the user's README). Files are copied in as-is, no redrawing or refactoring. Decided by the user (2026-12-27): bots keep their emoji faces for now; `favorite` becomes the player colour.
+
+1. **Copy** the five files into `src/ui/avatar/` unchanged. Add `avatar-picker.css` to the build. `avatar-png.js` is copied but not used yet (no export button in Diceverse today). *(Added by Claude. Change before authorizing if wanted.)*
+2. **Seat storage**: settings and each stored player keep the parts object (`name` stays separate). Delete `personFace`, `withTone`, `looksFor`, `TONES`, `TONE_COLORS`, `AGES`, `STYLES`, `DEFAULT_AVATAR`, `cleanAvatar` from `src/ui/avatars.js` (the bot helpers `faceFor`, `botIdOf`, `canDraw`, `isMe`, `statusOverride` stay). Old saves open as unchosen, no migration. Logged in the Build Log.
+3. **Colour**: the separate `color` setting and `COLORS`/`cleanColor`/`seatColors` go; the seat colour is the avatar's `favorite` hex. Unchosen = no colour taken; the game uses the first free `FAVORITES` colour for that seat. Bots take the remaining free colours in palette order. `takenColors`, `fixColorClashes`, `firstFreeColor` in `src/shell/roster.js` use `favorite` only. *(Added by Claude. Change before authorizing if wanted.)*
+4. **Seats**: a human seat carries the parts object (`avatar`). A bot seat keeps its emoji `face`. A small helper `seatAvatarHTML(seat, {tiny})` gives the tiny SVG for a human, the emoji for a bot.
+5. **In-game chips** (all 10 views that print `s.face`, the Players list, Pass & Play tiles, results sheet): tiny SVG (15 px, static). *(Added by Claude. Change before authorizing if wanted.)*
+6. **Large bust**: Pass-the-phone cover uses `avatarSVG` + one animator, detached when the cover closes. The Settings preview uses the picker's `onPreview`.
+7. **Settings and Pass & Play editor**: `buildAvatarPicker` and the Favorite colour dropdown in `buildPlayerBlock` are replaced by `createAvatarPicker` (it has Name-length, Favorite and Gender inside). Name field stays above it. `picker.destroy()` on close. Taken Favorites come from other playing seats' real `favorite` values only.
+8. **Parsers**: Fae Trail fairy reads `tone`, `hair`, `hairColor` (hair `bald` = dress colour, as now); Deep Dive diver reads `tone`. Bots keep today's rules. Emoji parsing removed for humans.
+9. **Do not add**: emoji looks, glasses, fun hair colours, shirt/beard pickers, Age/Gender in Randomize.
+10. **Checks** (throwaway Playwright): the user's "Verify after wiring" list, plus 390x844, 360x740, 320x640 at the three text sizes, 0 JS errors. Real-device check list: tiny tile readability, blink/glance animation.
+11. **Open flags**: the user's brief says "Control label is Gender" (the old Diceverse label was "Style"). The size of the bundle grows by about 20 KB gzip.
+
 
 ## Build Planner
 
