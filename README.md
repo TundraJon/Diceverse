@@ -27,18 +27,6 @@ The user asked for the Emoji faces as a temporary alternative (Build Log 123). T
 ### Planner 29 — Pirate Plunder scrolls more on small screens since the card stacks (the user decided to keep it, 2026-12-02)
 Measured in Build Log 117: no change at 390x844; at 360x740 with 3 or 4 players +31 to +92 px of scroll (Normal to Larger text); at 320x640 with 3 or 4 players 120 to 178 px (24 to 60 px before). The ROLL and action buttons stay pinned on screen. Option not taken: smaller cards, or the card beside the name instead of under it, on small screens. Do not raise this again unless the user asks.
 
-### Planner 28 — Delete all the Farkle code (Farkle was taken off the menu in Build Log 111; the user asked for this note, 2026-11-26; not authorized to build)
-The game no longer loads, but its files are still in the project. To remove it completely, in one build:
-- Delete `src/games/farkle.js`, `src/ui/views/farkle-view.js`, `docs/farkle-rules-sheet.png`.
-- `src/ui/theme.css`: the `/* Farkle */` rules (`.dice.farkle`, `.dice.farkle .die`, `.dice.farkle .dieBtn`) and the "Farkle scoring comparison table" rules.
-- `src/blocks/combo-table.js`: used only by Farkle? Check first (`grep -r combo-table src`); if so, delete it too and its mention in `docs/block-spec.md`.
-- `src/shell/moods.js`: `farkle` in `BIG_BANK` and `STAKES`, and the `FARKLED` event name in the BUSTED case (check no other game emits it); the "Pig and Farkle" comment.
-- `src/core/engine.js`: the word "Farkle" in the comment above `sameAction`; check whether Farkle's `ids` payload is still used by other games (Yacht, Shut the Box, Pirate Plunder, Deep Dive use it, so keep `ids`).
-- `docs/bot-lines-review.md` and `docs/block-spec.md`: the Farkle mentions (the user may want the history kept: ask).
-- Old build-log entries that name Farkle stay (the log is append-only).
-- Old Farkle saves and settings in a phone's storage are already ignored; nothing to migrate.
-- Check at the end: `grep -ri farkle src` finds nothing, the other 12 games still start, `index.html` rebuilt, a Build Log entry.
-
 ### Planner 27 — Ideas from the Homescapes "Four Elements" dice event (note only, not a game; 2026-11-26)
 The user asked about it; I advised skipping it as a game (its hooks are match-3 level rewards, online co-op partners and chests, and its dice part is one luck die with a bet multiplier; it is also a board-movement loop). Parts that could be reused in a future game: (1) a die with colours and element symbols instead of pips (a colour moves a token to the next tile of that colour; a symbol scores points without moving); (2) an "x2 space" that gives a free roll with doubled points; (3) a "bonus space" that makes the next roll sweep up the points of every tile passed. Use our own theme and art, not the event's names or look.
 
@@ -1493,3 +1481,17 @@ Version number on screen, v0.12 (the user's request; the start number is the use
 - [x] `CLAUDE.md`: one line added under Commits: every build commit raises `APP_VERSION` by 0.01; README-only commits do not; say the new number in the Log. (Added at the user's request, 2026-12-27.)
 
 Verification (scratch script, none committed): at 390/360/320 with Normal/Large/Larger the menu shows `(v0.12)`, at least 12 px, on screen, not over the title, the logo, the panel or the gear, no sideways scroll; the Settings title bar shows it at the right end without touching the title; the avatar checks of Build Log 126 pass again; 0 JS errors; screenshots looked at (menu and Settings at 320/Larger). Not checked: a real phone.
+
+
+## Build Log 129 (completed)
+
+All the Farkle code is deleted (Planner 28, now removed from the Planner), v0.13.
+
+- [x] Deleted `src/games/farkle.js`, `src/ui/views/farkle-view.js`, `docs/farkle-rules-sheet.png`, `src/blocks/combo-table.js` (only Farkle used it).
+- [x] `src/ui/theme.css`: removed the three `.dice.farkle` rules; the section comment `/* Farkle */` is now `/* Shared dice controls */` (the rules under it are shared and stay); the `.cmp` table rules stay because the Yacht rules sheet uses them (comment renamed).
+- [x] `src/shell/moods.js`: `farkle` removed from `BIG_BANK` and `STAKES`, `FARKLED` removed from the BUSTED case (no other game emitted it), comment fixed. `src/core/engine.js`: the comment about `ids` no longer names Farkle (`ids` stays for Yacht and the others).
+- [x] `APP_VERSION` is now 0.13 (the rule in CLAUDE.md).
+
+Not changed: the Farkle mentions in `docs/block-spec.md` and `docs/bot-lines-review.md` (design history; the user can say if they should go), and old Build Log entries (append-only). An old Farkle setting or saved game on a phone is ignored (a stored `game: farkle` opens on Pig).
+
+Verification (scratch scripts, none committed): `preflight` clean; `grep -ri farkle src` finds nothing; a stored `game: farkle` setting and a junk Farkle save open on Pig without errors; the menu shows (v0.13) and the 12 games; all 12 games start with a tiny head and 0 JS errors; the Yacht rules sheet table is still styled; the avatar checks of Build Log 126 pass again. Not checked: a real phone.

@@ -121,14 +121,11 @@ select { min-height: 48px; background: #0b2b21; color: var(--text); border: 1px 
 .results .r { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 6px 0; border-bottom: 1px solid var(--line); } /* a long result line (Martian Dice, Collect mode) goes under the name on a narrow screen */
 
 
-/* Farkle */
+/* Shared dice controls */
 .controls .span2 { grid-column: 1 / -1; }
 .controls button { padding: 0 8px; }
 .kept { display: flex; gap: 6px; justify-content: center; opacity: 0.55; }
 .kept .die { --s: 34px; }
-.dice.farkle { gap: 6px; flex-wrap: nowrap; }
-.dice.farkle .die { --s: min(52px, calc((100vw - 94px) / 6)); } /* six dice (with their 4 px button padding and the gaps) always fit the width: 52 px on a 412 px phone, smaller below that, as Yacht's five do */
-.dice.farkle .dieBtn { min-width: 0; min-height: 0; } /* the button was at least 52 px wide, so it did not shrink with the die */
 .dieBtn { background: none; border: 0; padding: 4px; border-radius: 14px; min-width: 52px; min-height: 52px; }
 .dieBtn:disabled { cursor: default; opacity: 1; }
 .dieBtn.sel { box-shadow: 0 0 0 3px var(--gold); background: rgba(251,191,36,0.18); }
@@ -143,7 +140,7 @@ select { min-height: 48px; background: #0b2b21; color: var(--text); border: 1px 
 /* Test speed 0 (?speed=0): nothing animates or waits visually */
 body.fast *, body.fast *::before, body.fast *::after { animation: none !important; transition: none !important; }
 
-/* Farkle scoring comparison table (Name / Classic / Standard) */
+/* Scoring table (the Yacht rules sheet) */
 .cmp { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
 .cmp th, .cmp td { padding: 7px 4px; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
 .cmp thead th { position: sticky; top: 0; background: #0e1f1a; color: var(--gold); font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; z-index: 1; }

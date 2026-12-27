@@ -8,10 +8,10 @@ const TALK_MS = 3500; // a spoken line stays this long
 const STALE_MS = 4000; // a line that waited longer than this for its turn to talk is dropped
 
 // A "big" bank or score, per game (a bot's face goes to WINNING).
-const BIG_BANK = { pig: 20, farkle: 1000, cliffhanger: 4, salvage: 5, plunder: 4, dive: 15, martian: 8, chase: 12 };
-// A roll with this much at stake makes a bot nervous (Pig and Farkle: turn points; Cliffhanger: all three markers down;
+const BIG_BANK = { pig: 20, cliffhanger: 4, salvage: 5, plunder: 4, dive: 15, martian: 8, chase: 12 };
+// A roll with this much at stake makes a bot nervous (Pig: turn points; Cliffhanger: all three markers down;
 // Shut the Box: 6 or less still open).
-const STAKES = { pig: 20, farkle: 1000 };
+const STAKES = { pig: 20 };
 
 export function createMoods({ sched, rand, redraw, announce, seatsOf }) {
   let mood = [];
@@ -133,7 +133,7 @@ export function createMoods({ sched, rand, redraw, announce, seatsOf }) {
         handoff = botSeat(i) && talkTurn[i] && AI_ROSTER[botIdOf(botSeat(i))].moods.HANDOFF ? i : null; // said when the next turn starts, if that is a human's
         if (waiting && !waiting.final) waiting = null; // a line still waiting for the speech slot when its turn ends is not said after the dice have been passed
         break;
-      case 'BUSTED': case 'FARKLED': case 'BLOWN': case 'NO_MOVE': case 'DICE_LOST': case 'PENALTY':
+      case 'BUSTED': case 'BLOWN': case 'NO_MOVE': case 'DICE_LOST': case 'PENALTY':
         feel(i, 'SHOCKED');
         break;
       case 'COLUMN_WON': case 'BOX_SHUT': case 'CHALLENGE_WON': case 'ROUND_WON':
