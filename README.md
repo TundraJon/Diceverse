@@ -17,7 +17,23 @@ Rules of engagement (standing rule, lifecycle, commit discipline, verification a
 
 ## Build Queue
 
-_Empty — nothing queued right now._
+### Queue 136 — Redline: two cars can share a space (NOT YET AUTHORIZED; waiting for "go ahead and build it"; the user's proposal with a screenshot of 3 cars stacked behind each other, 2026-12-30)
+
+The user's problem: a car that is not in the lead always has cars in front it cannot pass, so cars stack up 3 deep, and in corners it has to go slow or take damage. The user's proposal: cars may share a space, like the pigs in Pig; a damage roll happens when a car comes up behind someone or lands on the same space; the cars are staggered so the track is two cars wide, the second car back one car length and to the left so the tyres do not overlap.
+
+**Rules.**
+- A car may end its move on a space that already has a car on it. That counts as a collision, like ending right behind a car: ONE black die, a 1 gives 1 LP to the mover and to the car it hit. Ending directly behind a car on the next space is still a collision (unchanged). Passing a car is still free.
+- At most 2 cars on one space *(Added by Claude. Change before authorizing if wanted.)*, so the picture stays two wide. A car whose move would end on a full space stops on the space right behind it, as cars do today, and that is a collision with the car or cars on the space in front. The user can say "no limit" instead.
+- If 2 cars are on the space the mover lands on, the one die hurts the mover and both of them on a 1 *(Added by Claude. Change before authorizing if wanted.)*. If the hit puts a car out, the mover takes 1 more LP for each car put out, as before.
+- Spin-out, corners, 7 LP, the 250 ms dice rule and the bots' cost for a collision (1 in 6 for the mover) stay. The bot counts a space with a car on it as a collision, not a block.
+- Why the numbers stay fair: before, being stopped behind a car was a collision too, so the number of collisions does not go up; cars just stop losing distance.
+
+**Screen.** The first car on a space sits in the middle of the road as now. A second car on the same space is drawn one car length back along the road and to the left of it (the track is 44 wide, a car about 19, so two cars fit side by side with a small gap). On the short 37-unit spaces the back car reaches into the space behind; a little overlap is fine (the user). The car to move keeps its halo. Cars are drawn in the order of their place so the one in front is on top.
+
+**Old saves.** The rule changes how old logs replay, so a Redline game saved in v0.18 is cleared once (the flag `diceverse:redline:track` goes from 3 to 4) and the Log says so. `APP_VERSION` goes to 0.19.
+
+**Checks.** Node: a landing on a taken space ends there and rolls one collision die; a third car stops behind a full space; passing; the elimination rule with 2 cars on a space; every seeded bot game ends; the bots' LP per lap and how often cars end up stacked. Playwright (0 JS errors): a game where two cars share a space (screenshot of the stagger), 4 cars on the 37-unit spaces, 4 phone sizes in 3 text sizes, the 250 ms dice rule, a resumed old save cleared once.
+
 
 ## Build Planner
 
