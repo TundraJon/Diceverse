@@ -28,6 +28,13 @@ Why it went wrong (my reading of Build Log 133): I made each 180 degree turn one
 
 The user's layout is 14 corners = 28 spaces (4 single 90 degree turns and 5 half circles = 10 corners). The straights (404, 308, 182, 74, 78, 156 and 310 units) hold 34 spaces of about one car length, so the lap is 62 spaces, not 60 (a decision for the user: Queue). I simulated this layout in Node (scratch, nothing changed) with the current bot: about 3 to 5.6 LP per car per lap, and in 2-bot games a car is put out in about half of the games (the 7 LP may be too harsh; tune only after the user plays it).
 
+### Planner 35 — Redline: a car sitting in a corner spun out for 2 LP on a roll of 3 (the user's report from a real phone, 2026-12-30; not fixed, not authorized)
+The user's car was in the S-curve (near spaces 22 and 23), nobody near it. It rolled a 3 and took 2 LP and spun out. The user expected no LP.
+
+What I found (read-only, Node replay of `planMove`; nothing changed): when a turn ends inside a corner but the car was carried past an earlier corner on the same move, the rules do NOT count that landing as a stop for the corner it is standing in (`lastMissed >= 0` gives `stop = null`; "landing in the next corner after an overshoot is not a stop" in my Build Log 133 tests). The car then sits on orange, next turn moves out of it, and is charged for that corner as well. In the S-curve, with 2-space corners, one roll of 3 can pass two such corners: 2 LP = a spin-out. Examples: car on 22 with corner 21-22 not credited, roll 3, ends on 24, 2 LP; car on 23 with corner 23-24 not credited, roll 3, ends on 26, 2 LP. I cannot see the user's saved game, so I cannot prove this was the exact path; it fits what the user saw (standing on orange, spun out in the S).
+
+The user's own rule is "end a turn inside each corner once". Ending a turn on 22 after missing 19-20 is ending a turn inside 21-22, so I think the count should be given. Decision for the user: A (my pick) a turn that ends inside the next corner after an overshoot also counts as the stop for that corner; or B keep it as built.
+
 ### Planner 33 — A trophy for the winner: only in the racing game, or in every game? (answered 2026-12-30: this game only; nothing to do)
 The user asked that the racing game's winner gets a trophy. Queue 133 has it for the racing game only. Whether the other 12 games should show a trophy too is not decided.
 
