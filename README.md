@@ -21,6 +21,28 @@ _Empty — nothing queued right now._
 
 ## Build Planner
 
+### Planner 32 — A simple racing dice game for Diceverse (the 13th game): board track and special dice (idea, 2026-12-30; not designed, not authorized to build)
+The user chose to make it a Diceverse game (option A), kept simple. This reverses nothing in Planner 26 (the big racing game still belongs to a separate app). Ideas came from Formula D (gear dice and a black die for risk), Rally Roll, Cubitos, Camel Up and Rallyman GT.
+
+My starting concept *(Added by Claude. Change before authorizing if wanted.)*: a short track of about 30 spaces. Three special dice: Safe (low numbers), Fast (medium, one crash face), Turbo (high, two crash faces). Each turn you pick one die. A crash spins you out and you lose your next turn. Bots pick with the same brain as the other games. This is only a starting point; the user's Formula D-style optional rules below may replace it.
+
+The user's OPTIONAL rules (given 2026-12-30, in the user's words, tidied). LP = Life Points (damage). Black die = D20. In Formula D the gear dice are d4 (1st), d6 (2nd), d8 (3rd), d12 (4th), d20 (5th), d30 (6th); the user's 4th-gear "12" and 5th-gear "20" engine rule matches that (my note, not verified against a rulebook).
+- **Starting** (roll the black D20): 1-4 bad start (miss a turn); 5-16 normal start; 17-20 fast start (move 4, stay in first gear).
+- **Straightaway:** no zigzagging (unless passing).
+- **Collision:** if you end behind or beside a car, both players roll the black D20: 1-4 = 1 LP. If you cause an opponent to be eliminated, take 1 LP without rolling.
+- **Slipstream:** if you end behind a car you can pay 1 LP to move 3 more spaces (you must move 3). Both cars must be in 3rd gear or higher, and you must be in a gear equal to or higher than the car ahead. Slipstreams can be chained (1 LP each).
+- **Blocking:** if you are blocked and cannot move your full roll, take 1 LP for every space you missed. 7 LP or more = eliminated.
+- **Overshooting a curve:** 1 LP for every space overshot. Landing in a new curve does not count as a stop. No lane changes outside the curve. No passing. If you overshoot by 2 more spaces than you have LP, you are eliminated. With no LP, overshooting a curve by 1 = spinout.
+- **Spinout:** the car faces the wrong way; the next turn starts in 1st gear.
+- **Braking:** 1 LP for each braking space.
+- **Engine damage:** if you are in 4th gear and roll a 12, or in 5th gear and roll a 20, all drivers in the same gear roll the black D20: 1-4 = 2 LP.
+- **Turbo boost:** once per game, pay 3 LP to move 1 space.
+- **Over-revving:** 1 LP for each gear skipped (5 gears: skip at most 2; 6 gears: skip at most 3).
+- **Pit stop:** no passing; you cannot overshoot your pit stop. Roll the black D20: higher than your current LP = take the difference in LP and leave in 3rd gear; lower than your current LP = try again next turn.
+
+Questions to settle at design time (I log them, I do not decide them): how many of the optional rules are on by default and which are House rules; five or six gears; a curved track needs curves, a pit stop and lanes, which is a real board (more screen work than any Diceverse game so far: a phone-sized track drawing with cars, lanes and a gear selector); "bad start (miss turn)" and "braking spaces" need the track to define them; whether "same gear" drivers in Engine damage means every car in that gear or only nearby cars; what a "braking space" is on a short track; how the user wants a 2-4 player game versus bots; and the rule "overshoot by 2 more than you have LP" wording (LP after paying?).
+Two inconsistencies noticed in the rules as written: the Overshooting section says both "No passing" and "You can not change lanes outside of the curve" while Straightaway allows passing, and the Pit Stop says "Take the difference in LP" (an exact cost), which can be 0 or negative if the roll equals the LP (a tie is not covered).
+
 ### Planner 31 — Martian Dice: Roll Again / Stop buttons sit below the bottom of the screen on the user's phone (reported 2026-12-27; SOLVED the same day: restarting the app fixed it; no code change, nothing to build; kept as a note in case it comes back, which would point to a phone viewport (`100dvh`) glitch)
 The user's screenshot (a phone about 411 x 824 CSS px of visible screen, Pig-style flex layout) shows the two buttons cut off at the bottom, with an empty gap above them. Not reproduced: in Chrome at 411x824 the old build (5f5e525, before the avatars) and the current build give the same layout (buttons at 744 to 808 of 824). The page is `min-height: 100dvh` and the buttons are pushed to the bottom by the flex layout, so if the phone's `100dvh` is taller than the visible area (about 56 px taller in the screenshot) the buttons fall below it. To find out: does it happen in the other games, in the installed app and in a browser tab, and does scrolling reveal the buttons. A likely fix is to make the turn bar `position: sticky; bottom: 0` (as Yacht has) or to size the screen with `100%` instead of `100dvh`; neither is chosen yet.
 
