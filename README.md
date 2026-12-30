@@ -17,11 +17,37 @@ Rules of engagement (standing rule, lifecycle, commit discipline, verification a
 
 ## Build Queue
 
-_Empty — nothing queued right now._
+### Queue 133 — "Redline": a simple racing dice game, the 13th game (NOT YET AUTHORIZED; waiting for "go ahead and build it"; designed with the user 2026-12-30 from Planner 32)
+
+The user picked: no lanes, 3 gears with d4 / d6 / d8, 7 LP, start roll, collision, curve overshoot (with spin-out), blocking dropped. Everything marked *(Added by Claude. Change before authorizing if wanted.)* is my choice.
+
+**The game.** A fixed track of 30 spaces in one line (no lanes), 2 to 4 players against bots, plus Solo. Working title *"Redline"* *(Added by Claude. Change before authorizing if wanted.)*. First car across the line wins at once *(Added by Claude. Change before authorizing if wanted.)*. Cars cannot share a space; a car may pass (jump over) other cars. A car with 7 LP is out. If only one car is left, it wins. LP = Life Points (damage taken).
+
+**Start.** Cars start on a grid behind space 1: seat 1 on space 0, the others on -1, -2, -3 *(Added by Claude. Change before authorizing if wanted.)*; everyone in 1st gear. Before its first move each car rolls the black D20: 1-4 = bad start (the car misses this turn); 5-16 = normal start; 17-20 = fast start (the car moves 4 spaces and stays in 1st gear). The start roll is that car's first turn.
+
+**A turn.** (1) Shift gear: stay, up one or down one (no skipping, so no over-revving). (2) Roll that gear's die and move that many spaces: 1st = d4, 2nd = d6, 3rd = d8. (3) Check the curve rule, then the collision rule. Dice rule: nothing that depends on the result (the move, damage, banners, screen-reader text) shows until 250 ms after the dice stop.
+
+**Curves** *(the spaces are my choice)*: 3 curves of 2 spaces each, on spaces 8-9, 17-18 and 26-27. A car must make a stop in a curve: end a turn on one of its spaces without having overshot in that move. If a move carries a car beyond the last space of a curve it has not stopped in, it still moves the full roll and takes 1 LP for each space beyond the curve (the overshoot). Landing in a new curve by an overshoot does not count as a stop there. A car already past a curve has nothing to do with it any more. No penalty for passing the finish line.
+
+**Collision.** A car that ends directly behind another car (on the space right behind it), whether it chose to or was stopped there, rolls the black D20, and so does the car in front: each car that rolls 1-4 takes 1 LP. If a landing space is already taken, the moving car stops on the space right behind that car (so the collision roll applies). If the mover's collision puts the car in front out (7 LP), the mover takes 1 LP without rolling.
+
+**Spin-out.** If a car takes 2 LP in one turn (overshoot, collision, or both), it spins out: it stops on the space where the second LP was taken (for an overshoot, the second overshot space) and misses its next turn. After a spin-out the car is in 1st gear *(Added by Claude. Change before authorizing if wanted.)*. Only damage the car takes during its own turn counts toward a spin-out; the LP of a car that is hit from behind does not *(Added by Claude. Change before authorizing if wanted.)*.
+
+**Solo** *(Added by Claude. Change before authorizing if wanted.)*: one car on the track, no collisions; reach the finish in as few turns as you can. A car with 7 LP is out and the run is lost. The best result is kept like the other games' personal bests.
+
+**Bots.** A bot picks its gear with a game-level `choose` (the brain's other mode is for score races): it compares how far each gear is likely to move it against the chance of overshooting the next curve and the chance of a collision, with the normal noise of its style. Not a Monte Carlo of whole games. No new bot lines: the bot talk and faces use the existing event moods (a spin-out counts as a "shocked" event) *(Added by Claude. Change before authorizing if wanted.)*.
+
+**Screen** (phone portrait first, 390x844, then 768x1024). The track is drawn as a winding path of 30 numbered spaces with the 3 curves marked, a start grid and a finish line. Each car is a token in the player's colour (a player's Favorite) with its number; the active car is highlighted. Each seat's chip shows the tiny head (bots: their emoji), the name, the gear and its LP as "LP 2/7". Controls at the bottom: three gear buttons (1st d4, 2nd d6, 3rd d8; the ones that are not allowed are disabled) and ROLL. The dice are drawn as number tiles (a d4, d6 and d8 look and a d20 for the black die), tumbling like the other dice; the d6 may use the existing six-sided die. Result pause and the reduced-motion setting apply. Banners stay at least 2.5 s (a spin-out banner names the car and the reason). The car moves one space at a time after the dice stop. Rules sheet ("How to play") written in plain words.
+
+**Files.** `src/games/redline.js` (pure seeded rules: a game module with options, `legalActions`, `apply`, `observe`, standings, `meta`, like the other games); `src/ui/views/redline-view.js`; the number-dice art and `.rl*` CSS in `src/ui/theme.css` (or a `redline-art.js`); registered in `src/games/index.js` and `src/ui/views/index.js`; the menu button; house rules: none in the first version. `APP_VERSION` goes to 0.15.
+
+**Not in this version (kept in Planner 32):** slipstream, braking, engine damage, turbo boost, pit stop, over-revving, straightaway zig-zag rule, lanes, blocking.
+
+**Checks.** Rules in Node: start roll results, every gear and die, spin-out at the second LP (overshoot, collision, both), 7 LP out, cars passing, a taken landing space, curve stop rules (stop in a curve, overshoot into the next curve), a seeded game always ends, bots finish games. Playwright (real speed for the dice timing): the whole game with 2, 3 and 4 players and Solo at 390x844, 360x740, 320x640 and 768x1024 with the three text sizes, 0 JS errors, the dice rule (nothing result-dependent before 250 ms), screenshots, a saved game resumes. Real-device checks to list in the Log: the track size on a small phone, the d20/d8 number tiles, the car animation.
 
 ## Build Planner
 
-### Planner 32 — A simple racing dice game for Diceverse (the 13th game): board track and special dice (idea, 2026-12-30; not designed, not authorized to build)
+### Planner 32 — A simple racing dice game for Diceverse (the 13th game): board track and special dice (idea, 2026-12-30; the first version is designed and written up as Queue 133; the rest of the rules below wait for a later version)
 The user chose to make it a Diceverse game (option A), kept simple. This reverses nothing in Planner 26 (the big racing game still belongs to a separate app). Ideas came from Formula D (gear dice and a black die for risk), Rally Roll, Cubitos, Camel Up and Rallyman GT.
 
 My starting concept *(Added by Claude. Change before authorizing if wanted.)*: a short track of about 30 spaces. Three special dice: Safe (low numbers), Fast (medium, one crash face), Turbo (high, two crash faces). Each turn you pick one die. A crash spins you out and you lose your next turn. Bots pick with the same brain as the other games. This is only a starting point; the user's Formula D-style optional rules below may replace it.
