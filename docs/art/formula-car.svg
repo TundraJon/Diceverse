@@ -34,9 +34,10 @@
       .lg { fill: #b9bcc2; }
       .bl { fill: #3b8fe0; }
       .yl { fill: #f5c518; }
-      .vz { fill: #1e3a8a; stroke: #0a0a0a; stroke-width: 3.5; stroke-linejoin: round; }
+      .vz { fill: #1e3a8a; stroke: none; }
       .tl { stroke: #4a4d57; }
     </style>
+  <clipPath id="helmet-clip"><path d="M 468,424 C 468,397 482,384 500,384 C 518,384 532,397 532,424 C 532,451 518,470 500,470 C 482,470 468,451 468,424 Z" /></clipPath>
   </defs>
 
   <!-- ==================== FORMULA RACE CAR (TOP-DOWN) ==================== -->
@@ -318,11 +319,21 @@
           M 470,414
           C 478,398 489,394 500,394
           C 511,394 522,398 530,414" />
-        <path id="helmet-visor" class="vz" d="
-          M 469,430
+        <path id="helmet-top-surround" class="dg" clip-path="url(#helmet-clip)" d="
+          M 460,414
+          L 470,414
+          C 478,398 489,394 500,394
+          C 511,394 522,398 530,414
+          L 540,414 L 540,370 L 460,370 Z" />
+        <path id="helmet-visor" class="vz" clip-path="url(#helmet-clip)" d="
+          M 460,430
+          L 469,430
           C 481,440 519,440 531,430
-          L 530,444
-          C 518,454 482,454 470,444 Z" />
+          L 540,430
+          L 540,454
+          L 524,454
+          C 514,464 486,464 476,454
+          L 460,454 Z" />
         <path id="helmet-visor-upper" class="line-only" d="
           M 469,430
           C 481,440 519,440 531,430" />
