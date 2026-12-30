@@ -1,6 +1,6 @@
 // Redline: pure rules module. No DOM, no timers, no Math.random.
 // One lap of a 62-space track (one space is one car length), cars in single file. Each turn: shift one gear up or down (or stay), roll that gear's die and move that many
-// spaces. Three special six-sided dice: 1st gear 1,1,1,2,2,3; 2nd gear 2,3,3,4,4,5; 3rd gear 4,5,5,6,6,7. A black six-sided die decides the start and the collisions (one die per collision: a 1 hurts both cars).
+// spaces. Three special six-sided dice: 1st gear 1,1,1,2,2,3; 2nd gear 2,3,3,4,4,5; 3rd gear 4,5,5,6,6,7. A black six-sided die decides the start and the collisions (one die per collision: a 1 hurts the car that moved and the car or cars it hit).
 // The track has 9 corners (2 spaces for a 90 degree turn, 4 for a 180 degree turn). A car must end a turn inside each corner once; a car carried past a corner
 // takes 1 LP for each space beyond it. A car that takes 2 LP in one turn spins out: it stops where the second LP was taken, misses its next turn and restarts in
 // 1st gear. 7 LP and a car is out. The first car across the finish line wins (the last car still running also wins).
@@ -54,6 +54,7 @@ export function setup(options, rng) {
     rot: false, // spun out and not moved since (the car is drawn turned)
     out: false,
     finished: false,
+    arr: 0, // the order cars arrived on their space (a bigger number arrived later); the screen puts the later car to the left
   }));
   const n = seats.length;
   const drawn = n === 1 ? 0 : rng.die(n) - 1;
@@ -67,6 +68,7 @@ export function setup(options, rng) {
     winner: null,
     winners: [],
     over: false,
+    seq: 0,
   };
 }
 
@@ -117,9 +119,10 @@ function overshootLP(car, from, pos) {
 export function planMove(s, idx, roll) {
   const car = s.seats[idx];
   const from = car.pos;
-  const occ = (p) => s.seats.some((c, j) => j !== idx && !c.out && !c.finished && c.pos === p);
+  const at = (p) => s.seats.map((c, j) => j).filter((j) => j !== idx && !s.seats[j].out && !s.seats[j].finished && s.seats[j].pos === p); // the other cars on space p
+  const occ = (p) => at(p).length >= 2; // two cars is the most a space holds
   let pos = Math.min(from + roll, FINISH);
-  if (pos < FINISH) while (pos > from && occ(pos)) pos -= 1; // a taken space: stop right behind that car
+  if (pos < FINISH) while (pos > from && occ(pos)) pos -= 1; // a full space (two cars): stop right behind it
   // the second LP of an overshoot is where the car stops
   let cum = 0;
   let cut = false;
@@ -135,12 +138,13 @@ export function planMove(s, idx, roll) {
   if (lastMissed < 0 && car.next < CORNERS.length && pos >= CORNERS[car.next][0] && pos <= CORNERS[car.next][1]) stop = car.next;
   // after an overshoot, ending the turn inside the very next corner is that corner's stop (no spin-out: that car has no stop to give)
   if (lastMissed >= 0 && over < 2 && lastMissed + 1 < CORNERS.length && pos >= CORNERS[lastMissed + 1][0] && pos <= CORNERS[lastMissed + 1][1]) stop = lastMissed + 1;
-  let front = null;
+  let hits = []; // a collision: ending on a space with a car on it, or right behind a car (then every car on the space in front)
   if (pos < FINISH && pos !== from) {
-    const j = s.seats.findIndex((c, k) => k !== idx && !c.out && !c.finished && c.pos === pos + 1);
-    if (j >= 0) front = j;
+    hits = at(pos);
+    if (!hits.length) hits = at(pos + 1);
   }
-  return { from, pos, over, lastMissed, stop, front, spin: over >= 2, next: stop !== null ? stop + 1 : lastMissed >= 0 ? lastMissed + 1 : car.next };
+  const front = hits.length ? hits[0] : null;
+  return { from, pos, over, lastMissed, stop, front, hits, spin: over >= 2, next: stop !== null ? stop + 1 : lastMissed >= 0 ? lastMissed + 1 : car.next };
 }
 
 function nextTurn(s, events) {
@@ -195,6 +199,7 @@ function resolveMove(s, rng, events, roll, kind) {
   let turnLP = 0;
   car.pos = plan.pos;
   car.total = plan.pos;
+  if (plan.pos !== plan.from) { s.seq += 1; car.arr = s.seq; } // arrived on this space now
   if (plan.pos !== plan.from) car.rot = false; // it is moving again
   events.push({ type: 'MOVED', seat: idx, from: plan.from, to: plan.pos, kind });
   car.next = plan.next;
@@ -205,23 +210,24 @@ function resolveMove(s, rng, events, roll, kind) {
     events.push({ type: 'OVERSHOT', seat: idx, corner: plan.lastMissed, lp: plan.over, at: plan.pos });
     events.push({ type: 'DAMAGE', seat: idx, lp: plan.over, total: car.lp, cause: 'overshoot' });
   }
-  if (plan.front !== null) {
-    const other = plan.front;
-    const roll = rng.die(6); // one black die for the whole collision: a 1 hurts both cars
-    events.push({ type: 'COLLISION_ROLLED', seat: idx, other, roll });
+  if (plan.hits.length) {
+    const roll = rng.die(6); // one black die for the whole collision: a 1 hurts the mover and every car it hit
+    events.push({ type: 'COLLISION_ROLLED', seat: idx, other: plan.hits[0], others: plan.hits.slice(), roll });
     if (roll === 1) {
       car.lp += 1;
       turnLP += 1;
       events.push({ type: 'DAMAGE', seat: idx, lp: 1, total: car.lp, cause: 'collision' });
-      const o = s.seats[other];
-      o.lp += 1;
-      events.push({ type: 'DAMAGE', seat: other, lp: 1, total: o.lp, cause: 'collision' });
-      if (o.lp >= MAX_LP) {
-        o.out = true;
-        events.push({ type: 'ELIMINATED', seat: other, by: idx });
-        car.lp += 1; // putting a car out costs the car that did it 1 LP, with no roll
-        turnLP += 1;
-        events.push({ type: 'DAMAGE', seat: idx, lp: 1, total: car.lp, cause: 'elimination' });
+      for (const other of plan.hits) {
+        const o = s.seats[other];
+        o.lp += 1;
+        events.push({ type: 'DAMAGE', seat: other, lp: 1, total: o.lp, cause: 'collision' });
+        if (o.lp >= MAX_LP) {
+          o.out = true;
+          events.push({ type: 'ELIMINATED', seat: other, by: idx });
+          car.lp += 1; // putting a car out costs the car that did it 1 LP, with no roll
+          turnLP += 1;
+          events.push({ type: 'DAMAGE', seat: idx, lp: 1, total: car.lp, cause: 'elimination' });
+        }
       }
     }
   }

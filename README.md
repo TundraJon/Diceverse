@@ -17,23 +17,7 @@ Rules of engagement (standing rule, lifecycle, commit discipline, verification a
 
 ## Build Queue
 
-### Queue 136 — Redline: two cars can share a space (NOT YET AUTHORIZED; waiting for "go ahead and build it"; the user's proposal with a screenshot of 3 cars stacked behind each other, 2026-12-30)
-
-The user's problem: a car that is not in the lead always has cars in front it cannot pass, so cars stack up 3 deep, and in corners it has to go slow or take damage. The user's proposal: cars may share a space, like the pigs in Pig; a damage roll happens when a car comes up behind someone or lands on the same space; the cars are staggered so the track is two cars wide, the second car to the left and back one tyre length (a few pixels, the user's correction) so the tyres do not overlap.
-
-**Rules.**
-- A car may end its move on a space that already has a car on it. That counts as a collision, like ending right behind a car: ONE black die, a 1 gives 1 LP to the mover and to the car it hit. Ending directly behind a car on the next space is still a collision (unchanged). Passing a car is still free.
-- At most 2 cars on one space *(Added by Claude. Change before authorizing if wanted.)*, so the picture stays two wide. A car whose move would end on a full space stops on the space right behind it, as cars do today, and that is a collision with the car or cars on the space in front. The user can say "no limit" instead.
-- If 2 cars are on the space the mover lands on, the one die hurts the mover and both of them on a 1 *(Added by Claude. Change before authorizing if wanted.)*. If the hit puts a car out, the mover takes 1 more LP for each car put out, as before.
-- Spin-out, corners, 7 LP, the 250 ms dice rule and the bots' cost for a collision (1 in 6 for the mover) stay. The bot counts a space with a car on it as a collision, not a block.
-- Why the numbers stay fair: before, being stopped behind a car was a collision too, so the number of collisions does not go up; cars just stop losing distance.
-
-**Screen.** The first car on a space sits in the middle of the road as now. A second car on the same space is drawn to the left of it (as the cars drive) and set back by one tyre length only, about 6 units (a tyre is about 15% of the car), so the two cars sit side by side and the tyres do not overlap (the user's correction: one tyre length, not a car length). The road is 44 wide and a car about 19, so two cars fit side by side; they reach a little onto the pale road edge *(Added by Claude. Change before authorizing if wanted.)*. The setback is small, so even on the short 37-unit spaces the back car stays on its own space. The car to move keeps its halo. Cars are drawn in the order of their place so the one in front is on top.
-
-**Old saves.** The rule changes how old logs replay, so a Redline game saved in v0.18 is cleared once (the flag `diceverse:redline:track` goes from 3 to 4) and the Log says so. `APP_VERSION` goes to 0.19.
-
-**Checks.** Node: a landing on a taken space ends there and rolls one collision die; a third car stops behind a full space; passing; the elimination rule with 2 cars on a space; every seeded bot game ends; the bots' LP per lap and how often cars end up stacked. Playwright (0 JS errors): a game where two cars share a space (screenshot of the stagger), 4 cars on the 37-unit spaces, 4 phone sizes in 3 text sizes, the 250 ms dice rule, a resumed old save cleared once.
-
+_Empty — nothing queued right now._
 
 ## Build Planner
 
@@ -1643,4 +1627,18 @@ The "x / 62" line is gone from the Redline score chips, v0.18 (Planner 37, the u
 Verification (scratch scripts, none committed): Playwright, 0 JS errors. 390x844 at Normal text: the chips are 63 px (3 cars) and 99 px (4 cars) tall instead of 147 px; the page is 845 px tall in a 844 px window (the 1 px is the app's usual page height, no scroll you can see), the dice box and the ROLL button are both on the first screen (screenshot checked); the 4-car board is 311 px wide (was 343). Phone sizes 360x740, 320x640, 768x1024 and the Large and Larger text sizes: no sideways scroll, no text under 12 px, track numbers 12 px or more, ROLL always on screen; a full game vs 2 bots still ends with the trophy sheet. Not fixed: at 360x740 and 320x640, and at the Large and Larger text sizes, the page still scrolls a little (the ROLL button stays on screen); the user can say if they want that tightened.
 
 Needs a real-device check: that the page no longer scrolls on the user's phone at its usual text size; the smaller 4-car board.
+
+## Build Log 137 (completed)
+
+Redline cars can share a space, v0.19 (Queue 136, the user's proposal: "Agreed, limit of two cars per space. Go ahead and build it"). No more stacks of cars that cannot pass.
+
+- [x] `src/games/redline.js`: a space holds up to 2 cars (`planMove`: `at(p)` lists the other cars on a space, `occ(p)` is true only when 2 are there; a move that would end on a full space stops right behind it, as before). Ending on a space that has a car on it is a collision, like ending right behind a car; if a car is on the space, those are the cars hit, otherwise the cars on the next space. `planMove` returns `hits`. `resolveMove`: one black die; a 1 gives 1 LP to the mover and to every car hit; each car put out costs the mover 1 more LP. The event `COLLISION_ROLLED` has `other` (the first car hit), `others` (all) and `roll`. New: each car has `arr` (the order it reached its space; the state has `seq`). The bots need no change: they already treat a landing next to a car as a 1-in-6 LP risk.
+- [x] `src/ui/views/redline-view.js`: two cars on one space are drawn side by side, 9.5 units either side of the middle of the road (`LANE`); the car that arrived later is on the left (as the cars drive) and set back one tyre length, 6 units (`TYRE`), so the tyres do not overlap (the user's correction: a tyre length, not a car length). A car alone stays in the middle. The collision banner names every car hit; the rules sheet text is updated.
+- [x] `src/ui/redline-art.js`: the old-save flag `diceverse:redline:track` is now 4: a Redline game saved by v0.18 or older is cleared once (the rule changed, so an old log would replay differently). `APP_VERSION` is now 0.19. `index.html` and `sw.js` rebuilt.
+
+Verification (scratch scripts, none committed): Node: 10 rule checks pass (landing on a space with one car ends there with a collision; a full space of 2 stops the car behind it and the collision includes both; passing; a blocked move has no collision; a 1 hurts the mover and both cars once; two cars put out costs the mover 1 + 2; a 4 costs nothing); every seeded bot game ends (9 sets of 60), never more than 2 cars on a space. Bot numbers (per car per lap): 2 bots 3.4 to 4.0 LP, 3 bots 4.1 to 4.9, 4 bots 4.2 to 4.7; collisions per game 5 (2 bots) to 25 (4 bots); a car is put out in 0.1 to 0.3 of 2-bot games and 0.7 to 0.9 of 3 and 4-bot games: the LP per lap is about the same as v0.18. Playwright, 0 JS errors: a Pass & Play game resumed with two cars sharing a straight space: the two cars are 19.9 units apart (side by side plus one tyre back), screenshot checked (no tyre overlap; the pale road edge is touched a little); a game vs bots; the 250 ms dice rule (start result at 1251 ms, gear roll changes at 1526 ms); the phone sizes in the 3 text sizes (no sideways scroll, no text under 12 px, ROLL on screen); Pass & Play and Pig regressions.
+
+Needs a real-device check: how two cars side by side look on the corners and on the 37 unit spaces; the blue halo of the car to move covers the other car on its space a little; whether the bots now queue less.
+
+Notes (not fixed): (1) A spun-out car is drawn sideways (40 units across a road of 44), so when another car shares its space the two overlap. (2) The 3-car stack is still possible behind a full space, but only 2 cars are on any one space. (3) A Redline game saved in an older version is cleared once.
 

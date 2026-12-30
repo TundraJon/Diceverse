@@ -24,9 +24,11 @@ const BANNER_MS = 2500; // every banner stays at least this long
 const FALLBACK = ['#e5484d', '#3b82f6', '#22c55e', '#facc15']; // a car's colour when an older save has none
 const GEAR_COLORS = { 1: '#22c55e', 2: '#facc15', 3: '#ef4444' };
 const GEAR_CLASS = { 1: 'rlg1', 2: 'rlg2', 3: 'rlg3' };
+const LANE = 9.5; // two cars on one space: each this far from the middle of the road (to its right or left)
+const TYRE = 6; // and the later car is set back one tyre length, so the tyres do not overlap
 const MS_PER_SPACE = 140; // how long a car takes for one space
 
-const seatsView = (st) => st.seats.map((s) => ({ name: s.name, isBot: s.isBot, total: Math.max(0, s.pos), turns: s.turns, pos: s.pos, gear: s.gear, lp: s.lp, next: s.next, started: s.started, skip: s.skip, rot: s.rot, out: s.out, finished: s.finished }));
+const seatsView = (st) => st.seats.map((s) => ({ arr: s.arr, name: s.name, isBot: s.isBot, total: Math.max(0, s.pos), turns: s.turns, pos: s.pos, gear: s.gear, lp: s.lp, next: s.next, started: s.started, skip: s.skip, rot: s.rot, out: s.out, finished: s.finished }));
 const cornerText = (k) => (CORNERS[k][0] === CORNERS[k][1] ? `space ${CORNERS[k][0]}` : `spaces ${CORNERS[k][0]} to ${CORNERS[k][1]}`);
 const gearDie = (g, index, ctx, tumble) => renderDie(index, { tumble: !!tumble && !ctx.reduced, cls: `cream rlg ${GEAR_CLASS[g]}`, symbols: GEAR_FACES[g].map(String), labels: GEAR_FACES[g].map((n) => String(n)) });
 const blackDie = (value, ctx, tumble) => renderDie(value, { tumble: !!tumble && !ctx.reduced, cls: 'rlblack', danger: true });
@@ -68,9 +70,9 @@ export const redlineView = {
     [`Race one lap of the track: ${LENGTH} spaces. One space is one car length. The first car across the checkered line wins.`,
      'Start: on your first turn, roll the black die first. A 1 is a bad start: you miss that turn. 2 to 5 is a normal start. A 6 is a fast start: you move 4 spaces and stay in 1st gear.',
      `Each turn: stay in your gear, or shift up or down one gear. Then roll that gear's die and move that many spaces. 1st gear (green) is slow and safe: ${GEAR_FACES[1].join(', ')}. 2nd gear (yellow): ${GEAR_FACES[2].join(', ')}. 3rd gear (red) is fast and wild: ${GEAR_FACES[3].join(', ')}.`,
-     'Cars cannot share a space. You can drive past a car. If your move would end on a taken space, you stop right behind that car.',
+     'Two cars can share a space, but not three. You can drive past cars. If your move would end on a space that already has two cars, you stop right behind it.',
      `Corners are the orange parts of the road: ${CORNERS.length} corners, 2 spaces each. A half circle is two corners. You must end a turn inside each corner once. If a move carries you past a corner you did not stop in, you take 1 LP for each space past it. LP means Life Points. At ${MAX_LP} LP you are out of the race.`,
-     'Collisions: if you end right behind another car, roll the black die once. A 1 costs both cars 1 LP. If your hit puts a car out, you take 1 LP more.',
+     'Collisions: if you end on the same space as another car, or right behind one, roll the black die once. A 1 costs you and each car you hit 1 LP. If your hit puts a car out, you take 1 LP more for each.',
      'Spin-out: if a car takes 2 LP in one turn, it spins out. It stops where the second LP was taken, misses its next turn and restarts in 1st gear. A spun-out car is drawn turned sideways.',
      'If only one car is still running, it wins. Solo: finish the lap in as few turns as you can. If you reach 7 LP the run is lost.']
       .forEach((t) => sheet.appendChild(el('p', null, t)));
@@ -138,6 +140,7 @@ export const redlineView = {
     ui.board.appendChild(ui.svg);
     ui.cars = [];
     ui.dist = [];
+    ui.lane = [];
     ui.anim = {};
     ui.lastCurrent = -1;
     ui.help = el('div', 'rlhelp');
@@ -195,6 +198,8 @@ export const redlineView = {
       g.style.setProperty('--car', colorOf(i));
       g.setAttribute('class', `rlcar${i === view.current && !over ? ' on' : ''}${s.rot ? ' spun' : ''}${s.out ? ' out' : ''}`);
       g.setAttribute('aria-label', `${s.name}${s.out ? ', out' : `, space ${Math.max(0, s.pos)}`}`);
+      const mates = view.seats.map((q, k) => k).filter((k) => k !== i && !view.seats[k].out && !view.seats[k].finished && view.seats[k].pos === s.pos && s.pos < 63);
+      ui.lane[i] = !mates.length || s.out ? { lat: 0, back: 0 } : (s.arr || 0) > Math.max(...mates.map((k) => view.seats[k].arr || 0)) ? { lat: LANE, back: TYRE } : { lat: -LANE, back: 0 }; // two on a space: side by side, the later car on the left and one tyre length back
       const target = spaceDist(s.pos);
       if (ui.dist[i] === undefined || fast || ctx.reduced || Math.abs(target - ui.dist[i]) < 0.01) {
         ui.dist[i] = target;
@@ -330,6 +335,7 @@ export const redlineView = {
       case 'MOVED': {
         const steps = Math.abs(ev.to - ev.from);
         seat.pos = ev.to;
+        if (ev.to !== ev.from) seat.arr = 1 + Math.max(0, ...view.seats.map((x) => x.arr || 0));
         seat.total = Math.max(0, ev.to);
         if (ev.to !== ev.from) seat.rot = false;
         view.banner = ev.kind === 'fast' ? view.banner : null;
@@ -355,7 +361,7 @@ export const redlineView = {
         view.note = '';
         tumble = true;
         delay = ctx.reduced ? REVEAL_MS : SETTLE_MS;
-        after = `Collision: the black die shows ${ev.roll}${ev.roll === 1 ? `, ${name(ev.seat)} and ${name(ev.other)} are both hit` : ''}`;
+        after = `Collision: the black die shows ${ev.roll}${ev.roll === 1 ? `, ${[ev.seat].concat(ev.others || [ev.other]).map(name).join(' and ')} are hit` : ''}`;
         break;
       case 'DAMAGE':
         seat.lp = ev.total;
@@ -406,9 +412,12 @@ export const redlineView = {
 function placeCar(ui, i, d, spun) {
   const g = ui.cars[i];
   if (!g) return;
-  const p = pointAt(d);
+  const ln = ui.lane[i] || { lat: 0, back: 0 };
+  const p = pointAt(d - ln.back);
+  const x = p.x + Math.sin(p.a) * ln.lat; // lat > 0 is the left of the way the car is heading
+  const y = p.y - Math.cos(p.a) * ln.lat;
   const deg = (p.a * 180) / Math.PI - 90 + (spun ? 90 : 0);
-  g.setAttribute('transform', `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${deg.toFixed(1)})`);
+  g.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${deg.toFixed(1)})`);
 }
 
 // Drives the cars that have a move to make (one animation loop at a time).
