@@ -1,5 +1,5 @@
 // Redline: pure rules module. No DOM, no timers, no Math.random.
-// One lap of a 60-space track (one space is one car length), cars in single file. Each turn: shift one gear up or down (or stay), roll that gear's die and move that many
+// One lap of a 62-space track (one space is one car length), cars in single file. Each turn: shift one gear up or down (or stay), roll that gear's die and move that many
 // spaces. Three special six-sided dice: 1st gear 1,1,1,2,2,3; 2nd gear 2,3,3,4,4,5; 3rd gear 4,5,5,6,6,7. A black six-sided die decides the start and the collisions.
 // The track has 9 corners (2 spaces for a 90 degree turn, 4 for a 180 degree turn). A car must end a turn inside each corner once; a car carried past a corner
 // takes 1 LP for each space beyond it. A car that takes 2 LP in one turn spins out: it stops where the second LP was taken, misses its next turn and restarts in
@@ -8,14 +8,14 @@ import { createRng } from '../core/rng.js';
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
-export const LENGTH = 60; // spaces 1..60; the checkered line is right after space 60 (and right before space 1)
+export const LENGTH = 62; // spaces 1..62; the checkered line is right after space 60 (and right before space 1)
 export const FINISH = LENGTH + 1; // a car that reaches this (or more) has crossed the line
 export const MAX_LP = 7;
 export const FAST_START = 4; // spaces moved by a fast start
 export const GEAR_FACES = { 1: [1, 1, 1, 2, 2, 3], 2: [2, 3, 3, 4, 4, 5], 3: [4, 5, 5, 6, 6, 7] }; // the six faces of each gear die
 export const GEAR_NAMES = { 1: '1st', 2: '2nd', 3: '3rd' };
 // The nine corners as [first space, last space] on the sample track (the 90 degree turns are 2 spaces, the 180 degree turns 4); see the Build Queue.
-export const CORNERS = [[2, 3], [11, 14], [19, 22], [23, 26], [27, 30], [32, 33], [35, 38], [42, 43], [51, 52]];
+export const CORNERS = [[2, 3], [11, 12], [13, 14], [19, 20], [21, 22], [23, 24], [25, 26], [27, 28], [29, 30], [33, 34], [37, 38], [39, 40], [44, 45], [53, 54]];
 
 export const meta = {
   id: 'redline',
@@ -287,6 +287,26 @@ export const botHints = { riskScale: 1 };
 const LP_COST = { cautious: 5, balanced: 3.5, bold: 2.4 }; // spaces one LP is worth to a bot of each style
 const SPIN_COST = 4.5; // a missed turn and a restart in 1st gear, in spaces
 
+// One move further: a car on `pos` that must still stop in corner `nk` can shift one gear and roll. The best gear's average of: +1.5 for a stop, minus the LP cost for each corner it is carried past (cars ignored).
+const LOOK_WEIGHT = 0.6;
+function nextCornerValue(pos, nk, g, lpCost) {
+  if (nk >= CORNERS.length) return 0;
+  let best = -Infinity;
+  for (let g2 = Math.max(1, g - 1); g2 <= Math.min(3, g + 1); g2++) {
+    let sum = 0;
+    for (let i = 0; i < 6; i++) {
+      const q = pos + GEAR_FACES[g2][i];
+      if (q >= FINISH) continue;
+      if (q >= CORNERS[nk][0] && q <= CORNERS[nk][1]) { sum += 1.5; continue; }
+      let cum = 0;
+      for (let k = nk; k < CORNERS.length; k++) if (CORNERS[k][1] < q) cum++;
+      sum -= lpCost * Math.min(2, cum);
+    }
+    best = Math.max(best, sum / 6);
+  }
+  return best;
+}
+
 // How good it is to roll in gear `g`: the average, over the six faces, of the spaces gained minus what the face costs (LP, a spin-out).
 export function gearValue(s, seat, g, presetKey) {
   const car = s.seats[seat];
@@ -301,6 +321,7 @@ export function gearValue(s, seat, g, presetKey) {
     if (p.spin) v -= SPIN_COST;
     if (p.stop !== null) v += 1.5; // a stop in a corner is done with
     v -= lpCost * danger * lp;
+    if (p.pos < FINISH) v += LOOK_WEIGHT * nextCornerValue(p.pos, p.next, g, lpCost * danger); // a look one move further
     sum += v;
   }
   return sum / 6;

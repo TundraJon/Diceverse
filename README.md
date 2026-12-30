@@ -17,41 +17,11 @@ Rules of engagement (standing rule, lifecycle, commit discipline, verification a
 
 ## Build Queue
 
-### Queue 134 — Redline: 14 corners and a 62-space lap (NOT YET AUTHORIZED; waiting for "go ahead and build it"; from Planner 34, the user's report and the user's pick A, 2026-12-30)
-
-The user's rule: every 90 degree turn of the road is its own corner, 2 spaces long, and a corner starts and ends exactly where the turn starts and ends (on a straight up-and-down or left-and-right cut). A 180 degree turn is two corners. All the corner rules of Build Log 133 stay (stop in each corner once; 1 LP for each space past a corner; 2 LP in one turn spins the car out; landing in the next corner after an overshoot is not a stop). Only the corner list and the spaces change. Everything marked *(Added by Claude. Change before authorizing if wanted.)* is my choice.
-
-**The lap is 62 spaces** (the user picked A): 28 corner spaces (14 corners x 2) and 34 straight spaces. Each straight is cut into whole spaces, so a space is about one car length (37 to 52 units on a road 44 wide; the corner spaces are about 41 to 42). `LENGTH` is 62 and `FINISH` is 63. The start line moves from x 436 to x 459 on the top straight, so it sits on the edge of a space *(Added by Claude. Change before authorizing if wanted.)*. Space 1 is the first space after the line, space 62 the last before it; the grid (positions 0, -1, -2, -3) is on spaces 62, 61, 60, 59.
-
-**The spaces, in order from the line** (distance along the road, in units, from the start of the path at the top-left; the line is at 359):
-- 1: straight (359-404).
-- 2-3: top-right corner (the 90 degree turn).
-- 4-10: straight (7 spaces).
-- 11-12 and 13-14: the right hairpin, two corners.
-- 15-18: straight (4 spaces).
-- 19-20, 21-22, 23-24, 25-26, 27-28, 29-30: the S-curve, six corners in a row (three half circles). The user: "be in first gear for that whole section".
-- 31-32: straight (2 spaces, 37 units each).
-- 33-34: the left elbow (one 90 degree corner).
-- 35-36: straight (2 spaces, 39 units each).
-- 37-38 and 39-40: the bottom hairpin, two corners.
-- 41-43: straight (3 spaces, 52 units each, the longest).
-- 44-45: the bottom-left corner.
-- 46-52: straight (7 spaces).
-- 53-54: the top-left corner.
-- 55-62: straight (8 spaces) up to the line.
-
-So `CORNERS` = [[2,3],[11,12],[13,14],[19,20],[21,22],[23,24],[25,26],[27,28],[29,30],[33,34],[37,38],[39,40],[44,45],[53,54]]. The space edges are not equal steps any more: `redline-art.js` gets a table of the 62 space edges (the corner edges are the exact ends of each quarter turn, the straights are cut in equal parts), and `spaceDist(p)` reads it. Old saves of Redline would replay on a different track: the saved game is cleared and the Log says so (the game was released one build ago).
-
-**Screen** *(Added by Claude. Change before authorizing if wanted.)*: the orange corner road now covers exactly the 14 quarter turns; a thin white cut line crosses the road at the start and end of every corner (like the user's purple lines), so the six corners of the S can be counted. The track numbers (every 5th space) are redrawn for 62 spaces. The car is drawn 40 units long, not 45, so two cars on the short 37-39 unit spaces do not overlap much. The score strip says "/ 62" and the rules sheet and the help line say 62 spaces, 14 corners.
-
-**Bots** *(Added by Claude. Change before authorizing if wanted.)*: a bot looks one move further: a landing space is worth more if, next turn, some gear gives a good chance to stop in the next corner (and less if every gear would overshoot it). The LP cost, the 7 LP and the spin-out cost are not changed. In my Node test (scratch, current bot, this layout) a car lost about 3 to 5.6 LP a lap and, in 2-bot games, a car was put out in about half of the games; the build reports the new numbers and tunes nothing unless the user says so.
-
-**Checks.** Node: the 14 corners are 2 spaces each; every corner edge is within 0.01 unit of the start or end of a quarter turn (the road heading there is exactly up, down, left or right); the 62 space edges add up to the road length; the S-curve is six consecutive corners; the rules tests of Build Log 133 again with the new list (a stop, an overshoot of 1, a spin-out at the second space, a second corner after an overshoot, crossing the line); every seeded bot game ends; the bots' LP numbers. Playwright (0 JS errors): a game vs 2 bots, Solo, a resumed game; 4 players at 390x844, 360x740, 320x640 and 768x1024 in 3 text sizes (no sideways scroll, no text under 12 px, ROLL on screen); a screenshot of the S-curve and the cut lines; the dice rule again (250 ms). Real-device checks to list in the Log: the car size on the short spaces, the cut lines, the bots' play. `APP_VERSION` goes to 0.16.
-
+_Empty — nothing queued right now._
 
 ## Build Planner
 
-### Planner 34 — Redline corners are wrong (the user's report from a real phone, 2026-12-30; not fixed, not authorized)
+### Planner 34 — Redline corners are wrong (the user's report from a real phone, 2026-12-30; fixed in Build Log 134, v0.16)
 The user raced one bot. The bot drove in 2nd and 3rd gear most of the time, took no damage and was almost half a track ahead. The user marked the screen: every 90 degree turn is its own corner, cut on straight up-and-down or left-and-right lines, 2 spaces long. A 180 degree turn is two corners, so the S-curve is 6 corners in a row ("be in first gear for that whole section"); a car must land in each or take damage.
 
 Why it went wrong (my reading of Build Log 133): I made each 180 degree turn one corner of 4 spaces and the S-curve only 3 corners, so a stop was almost free; the corner edges came from equal steps along the road, not from the 90 degree cuts; and the bot looks only one move ahead.
@@ -1602,4 +1572,18 @@ Verification (scratch scripts, none committed): `preflight` clean. Node, the rul
 Needs a real-device check: the car size on a small phone (about 31 px long at 390 px wide, about 20 px at 320 px) and whether the cars can be told apart; on a short phone with 4 players the gear buttons and the dice are below the first screen (the ROLL button stays on screen, the page scrolls); the numbered dice and the colours on a real screen; the car animation along the curves; the spun-out car drawn sideways; the trophy.
 
 Notes (not fixed): (1) Queue 133 said the app had no trophy art "only a bot mood emoji", but every result sheet already shows a trophy emoji in the heading; Redline draws its own SVG trophy and removes the emoji only on its own sheet. (2) Queue 133 said "the start roll is that car's first turn"; I built it so a normal start goes on into the same turn (the car then picks a gear and rolls), because otherwise a bad start and a normal start would cost the same. (3) The black die shows its start result and the collision dice in the same box; the gear die box keeps the last gear roll until the next turn. (4) Two cars put out at the same moment (rare): the one further along wins. (5) A car that stays where it is because every space ahead is taken does not roll a collision. No old save is affected (a new game id).
+
+## Build Log 134 (completed)
+
+Redline has 14 corners and a 62-space lap, v0.16 (Queue 134, from Planner 34 and the user's pick A: "Go ahead and build it"). Every 90 degree turn is its own corner of 2 spaces, cut where the turn starts and ends. A half circle is two corners, so the S-curve is six corners in a row.
+
+- [x] `src/games/redline.js`: `LENGTH` 62 (`FINISH` 63); `CORNERS` = [[2,3],[11,12],[13,14],[19,20],[21,22],[23,24],[25,26],[27,28],[29,30],[33,34],[37,38],[39,40],[44,45],[53,54]]. The bot (`gearValue`) looks one move further: new `nextCornerValue` (weight `LOOK_WEIGHT` 0.6) scores the landing space by the best next-turn gear for the next corner (+1.5 for a stop, minus the LP cost for each corner it would be carried past). The LP costs, 7 LP and the spin-out cost are unchanged.
+- [x] `src/ui/redline-art.js`: `START_D` 359 (the line is at x 459, on a space edge); new `EDGES` (the 62 space edges: each turn is cut at its exact ends, each straight in equal parts: 37 to 52 units a space); `spaceDist` and `cornerRange` read `EDGES`; new `CAR_LEN` 40; the orange overlay follows the new corners; a thin white cut line at each corner edge (`rlt-cuts`, 21 lines); the checkered line moved to x 452.5; `dropOldTrackSave` clears a Redline save made on the old track once (flag `diceverse:redline:track`).
+- [x] `src/ui/views/redline-view.js`: the car is drawn `CAR_LEN` long; "62 spaces" in the label; the rules sheet names the 14 corners and says a half circle is two corners; the number labels now choose the best of 4 spots (two distances, both sides), keep clear of other labels and stay inside the picture (30 and 50 had overlapped). `src/ui/theme.css`: `.rlt-cuts`. `APP_VERSION` is now 0.16. `index.html` and `sw.js` rebuilt.
+
+Verification (scratch scripts, none committed): Node, the track: 14 corners of 2 spaces; every corner edge is on a heading of exactly 0, 90, 180 or 270 degrees (0 off); every corner is a 90 degree turn; the 62 edges add up to the road length (2690.1). Rules: 10 unit checks pass (a stop, an overshoot of 1, a second corner after an overshoot, the S-curve spin-out at 2 LP, a stop in the next S corner, crossing the line); every seeded bot game ends (12 sets of 60). Playwright, 0 JS errors: an old-track save is dropped (no Resume button), the menu shows v0.16, 14 corner overlays, 21 cut lines, screenshot of the track checked by eye; full games vs 2 bots and Pass & Play; a resumed game with a spun-out car; Solo (a lost run says "Out of the race", a finished run of 30 turns shows the trophy and saves the best); the dice rule at real speed (start result at 1266 ms, no car move or LP change before 1512 ms); 4 players at 390x844, 360x740, 320x640 and 768x1024 in all 3 text sizes (no sideways scroll, no text under 12 px, ROLL on screen); a Pig game still ends with the trophy emoji. Bot numbers (Node, per car per lap): Solo 2.8 LP, 2 players 3.5 to 4.3, 4 players 3.9 to 5.2; about 55% of the bot moves are in 1st gear; a car is put out in about 0.3 to 0.5 of 2-player games and 0.8 to 1.2 of 4-player games. That is a little less damage than before the look-ahead (3.1, 3.9 to 4.8, 4.6 to 5.6), but a car is still put out often. Nothing tuned; the user can say if 7 LP should change after playing.
+
+Needs a real-device check: the cut lines and the six-corner S-curve on a real screen; the car size on the 37 unit spaces; the bots' play (do they now use 1st gear through the S?); the number labels on a small phone.
+
+Notes (not fixed): (1) A Redline game saved on the old track is cleared once (the track changed, so the old log would replay wrong). (2) The grid car on space 62 touches the checkered line by about 4 units, because the car (40) is longer than half a space. (3) The Solo test bot-human that always picks 3rd gear loses every time on this track; that is a test fact, not an app bug.
 

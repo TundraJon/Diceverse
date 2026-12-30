@@ -76,8 +76,21 @@ let total = 0;
   }
 })();
 export const TRACK_LENGTH = total;
-export const SPACE_LEN = total / LENGTH; // one space is one car length
-export const START_D = 336; // where the checkered line is along the path (the line is on the top straight at x 436)
+export const SPACE_LEN = total / LENGTH; // the average length of a space (the real spaces differ a little: 37 to 52 units)
+export const CAR_LEN = 40; // the car is drawn a little shorter than the shortest spaces
+export const START_D = 359; // where the checkered line is along the path (the line is on the top straight at x 459, on the edge of a space)
+
+// The 62 spaces, in order from the line: [first path segment, how many spaces]. The road is cut at the exact ends of every turn, so a corner starts and ends where the road is
+// heading straight up, down, left or right; a straight is cut into equal spaces. A 90 degree turn is 2 spaces, a 180 degree turn 4.
+const RUNS = [['line', 1], [1, 2], [2, 7], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [8, 2], [9, 2], [10, 2], [11, 4], [12, 3], [13, 2], [14, 7], [15, 2], ['start', 8]];
+export const EDGES = [START_D]; // EDGES[p] is where space p ends (EDGES[0] is the line); space p covers EDGES[p-1] to EDGES[p]
+(function edges() {
+  for (const [seg, n] of RUNS) {
+    const a = EDGES[EDGES.length - 1];
+    const b = seg === 'line' ? parts[0].start + parts[0].len : seg === 'start' ? START_D + total : parts[seg].start + parts[seg].len;
+    for (let k = 1; k <= n; k++) EDGES.push(a + ((b - a) * k) / n);
+  }
+})();
 
 // The point on the path `d` units from its start (it wraps around), and the way the road is heading there (radians, screen coordinates).
 export function pointAt(d) {
@@ -89,24 +102,39 @@ export function pointAt(d) {
   const ang = p.a1 + (p.delta / p.len) * t;
   return { x: p.cx + p.r * Math.cos(ang), y: p.cy + p.r * Math.sin(ang), a: ang + (p.delta > 0 ? Math.PI / 2 : -Math.PI / 2) };
 }
-// Where space `p` is on the path (space 1 is the first after the line, space 60 the last before it; 0 and below are the grid behind the line, 61 is past the line).
-export const spaceDist = (p) => START_D + (p - 0.5) * SPACE_LEN;
+// Where space `p` is on the path (space 1 is the first after the line, space 62 the last before it; 0 and below are the grid behind the line, 63 is past the line).
+export function spaceDist(p) {
+  const lap = Math.floor((p - 1) / LENGTH);
+  const r = p - lap * LENGTH;
+  return (EDGES[r - 1] + EDGES[r]) / 2 + lap * total;
+}
 export const spacePoint = (p) => pointAt(spaceDist(p));
 // The stretch of path a corner covers: [start, end] in distance.
-export const cornerRange = (k) => [START_D + (CORNERS[k][0] - 1) * SPACE_LEN, START_D + CORNERS[k][1] * SPACE_LEN];
+export const cornerRange = (k) => [EDGES[CORNERS[k][0] - 1], EDGES[CORNERS[k][1]]];
 
 // The road, drawn as strokes along the path (so it scales), the white centre marks, the corner overlays and the checkered line. The class names are `rlt-*` (theme.css).
 const CENTER_MARKS = '<line x1="178" y1="50" x2="206" y2="50"/><line x1="228" y1="50" x2="256" y2="50"/><line x1="280" y1="50" x2="308" y2="50"/><line x1="332" y1="50" x2="360" y2="50"/><line x1="382" y1="50" x2="410" y2="50"/><path d="M 124,50 L 100,50 A 52,52 0 0,0 48,102 L 48,132"/><path d="M 462,50 L 504,50 A 52,52 0 0,1 556,102 L 556,132"/><line x1="556" y1="258" x2="556" y2="286"/><line x1="556" y1="308" x2="556" y2="336"/><line x1="556" y1="358" x2="556" y2="384"/><path d="M 556,384 L 556,410 A 54,54 0 0,1 448,410"/><line x1="448" y1="258" x2="448" y2="282"/><path d="M 448,228 A 54,54 0 0,0 340,228 A 54,54 0 0,1 232,228 A 54,54 0 0,0 124,228"/><path d="M 124,302 A 54,54 0 0,0 178,356"/><path d="M 228,356 L 256,356 A 54,54 0 0,1 256,464 L 228,464"/><path d="M 128,464 L 100,464 A 52,52 0 0,1 48,412 L 48,384"/>';
-const CHECKER = '<g transform="translate(430,28)"><rect x="0" y="6.3" width="6.5" height="6.3"/><rect x="0" y="18.9" width="6.5" height="6.3"/><rect x="0" y="31.5" width="6.5" height="6.3"/><rect x="6.5" y="0" width="6.5" height="6.3"/><rect x="6.5" y="12.6" width="6.5" height="6.3"/><rect x="6.5" y="25.2" width="6.5" height="6.3"/><rect x="6.5" y="37.8" width="6.5" height="6.3"/></g>';
+const CHECKER = '<g transform="translate(452.5,28)"><rect x="0" y="6.3" width="6.5" height="6.3"/><rect x="0" y="18.9" width="6.5" height="6.3"/><rect x="0" y="31.5" width="6.5" height="6.3"/><rect x="6.5" y="0" width="6.5" height="6.3"/><rect x="6.5" y="12.6" width="6.5" height="6.3"/><rect x="6.5" y="25.2" width="6.5" height="6.3"/><rect x="6.5" y="37.8" width="6.5" height="6.3"/></g>';
 export function trackMarkup() {
   const corners = CORNERS.map((_, k) => {
     const [a, b] = cornerRange(k);
     return `<path class="rlt-corner" d="${TRACK_D}" stroke-dasharray="${(b - a).toFixed(2)} ${(total + 10).toFixed(2)}" stroke-dashoffset="${(-a).toFixed(2)}"/>`;
   }).join('');
+  const cuts = [];
+  CORNERS.forEach((_, k) => {
+    const r = cornerRange(k);
+    for (const d of r) if (!cuts.some((c) => Math.abs(c - d) < 0.01)) cuts.push(d);
+  });
+  const cutLines = cuts.map((d) => {
+    const q = pointAt(d);
+    const nx = Math.cos(q.a + Math.PI / 2) * 16.5;
+    const ny = Math.sin(q.a + Math.PI / 2) * 16.5;
+    return `<line x1="${(q.x - nx).toFixed(1)}" y1="${(q.y - ny).toFixed(1)}" x2="${(q.x + nx).toFixed(1)}" y2="${(q.y + ny).toFixed(1)}"/>`;
+  }).join('');
   return `<defs><path id="rlt-path" d="${TRACK_D}"/></defs>`
     + '<rect class="rlt-grass" width="600" height="510"/>'
     + '<use href="#rlt-path" class="rlt-shoulder"/><use href="#rlt-path" class="rlt-edge"/><use href="#rlt-path" class="rlt-road"/>'
-    + `<g class="rlt-corners">${corners}</g>`
+    + `<g class="rlt-corners">${corners}</g><g class="rlt-cuts">${cutLines}</g>`
     + `<g class="rlt-marks">${CENTER_MARKS}</g><g class="rlt-check">${CHECKER}</g>`;
 }
 
@@ -138,3 +166,12 @@ export function ensureRedlineArt() {
   sp.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0">${CAR_SPRITE}</svg>`;
   document.body.appendChild(sp);
 }
+
+// Build Log 134: the track changed (62 spaces, 14 corners), so a Redline game saved on the old track is cleared once.
+(function dropOldTrackSave() {
+  try {
+    if (typeof localStorage === 'undefined' || localStorage.getItem('diceverse:redline:track') === '2') return;
+    localStorage.removeItem('diceverse:redline:save');
+    localStorage.setItem('diceverse:redline:track', '2');
+  } catch { /* storage may be blocked */ }
+})();

@@ -5,7 +5,7 @@ import { renderDie, SETTLE_MS, REVEAL_MS } from '../dice.js';
 import { renderScoreStrip, renderTurnBar } from '../panels.js';
 import { isMe, statusOverride, tinyHead, faceFor } from '../avatars.js';
 import { GEAR_FACES, GEAR_NAMES, CORNERS, LENGTH, MAX_LP } from '../../games/redline.js';
-import { ensureRedlineArt, trackMarkup, trophyMarkup, spacePoint, spaceDist, pointAt, TRACK_LENGTH, SPACE_LEN, CAR_W, CAR_H, TRACK_W, TRACK_H } from '../redline-art.js';
+import { ensureRedlineArt, trackMarkup, trophyMarkup, spacePoint, spaceDist, pointAt, TRACK_LENGTH, SPACE_LEN, CAR_LEN, CAR_W, CAR_H, TRACK_W, TRACK_H } from '../redline-art.js';
 
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -42,15 +42,17 @@ function spotsForNumbers() {
     const d0 = spaceDist(p);
     const c = pointAt(d0);
     let best = null;
-    for (const sg of [1, -1]) {
-      const x = c.x + Math.cos(c.a + (sg * Math.PI) / 2) * 38;
-      const y = c.y + Math.sin(c.a + (sg * Math.PI) / 2) * 38;
+    for (const [sg, off] of [[1, 38], [-1, 38], [1, 50], [-1, 50]]) {
+      const x = c.x + Math.cos(c.a + (sg * Math.PI) / 2) * off;
+      const y = c.y + Math.sin(c.a + (sg * Math.PI) / 2) * off;
       let near = Infinity;
       for (const q of samples) {
         const dd = Math.abs((((q.d - d0) % TRACK_LENGTH) + TRACK_LENGTH * 1.5) % TRACK_LENGTH - TRACK_LENGTH / 2);
         if (TRACK_LENGTH / 2 - dd < 90) continue; // the stretch of road this label belongs to
-        near = Math.min(near, Math.hypot(q.x - x, q.y - y));
+        near = Math.min(near, Math.hypot(q.x - x, q.y - y) + (off - 38) * 0.5);
       }
+      for (const o of numberSpots) near = Math.min(near, Math.hypot(o.x - x, o.y - y) * 1.6); // keep clear of the labels already placed
+      if (x < 22 || y < 22 || x > TRACK_W - 22 || y > TRACK_H - 22) near = -1; // and inside the picture
       if (!best || near > best.near) best = { x, y, near };
     }
     numberSpots.push({ p, x: best.x, y: best.y });
@@ -67,7 +69,7 @@ export const redlineView = {
      'Start: on your first turn, roll the black die first. A 1 is a bad start: you miss that turn. 2 to 5 is a normal start. A 6 is a fast start: you move 4 spaces and stay in 1st gear.',
      `Each turn: stay in your gear, or shift up or down one gear. Then roll that gear's die and move that many spaces. 1st gear (green) is slow and safe: ${GEAR_FACES[1].join(', ')}. 2nd gear (yellow): ${GEAR_FACES[2].join(', ')}. 3rd gear (red) is fast and wild: ${GEAR_FACES[3].join(', ')}.`,
      'Cars cannot share a space. You can drive past a car. If your move would end on a taken space, you stop right behind that car.',
-     `Corners are the orange parts of the road. You must end a turn inside each corner once. If a move carries you past a corner you did not stop in, you take 1 LP for each space past it. LP means Life Points. At ${MAX_LP} LP you are out of the race.`,
+     `Corners are the orange parts of the road: ${CORNERS.length} corners, 2 spaces each. A half circle is two corners. You must end a turn inside each corner once. If a move carries you past a corner you did not stop in, you take 1 LP for each space past it. LP means Life Points. At ${MAX_LP} LP you are out of the race.`,
      'Collisions: if you end right behind another car, you both roll the black die. A 1 costs that car 1 LP. If your hit puts a car out, you take 1 LP.',
      'Spin-out: if a car takes 2 LP in one turn, it spins out. It stops where the second LP was taken, misses its next turn and restarts in 1st gear. A spun-out car is drawn turned sideways.',
      'If only one car is still running, it wins. Solo: finish the lap in as few turns as you can. If you reach 7 LP the run is lost.']
@@ -121,7 +123,7 @@ export const redlineView = {
     ui.banner = el('div', 'banner');
     ui.banner.hidden = true;
     ui.board = el('div', 'rlboard');
-    ui.svg = sv('svg', { viewBox: `0 0 ${TRACK_H} ${TRACK_W}`, role: 'img', 'aria-label': 'Race track, one lap of 60 spaces' });
+    ui.svg = sv('svg', { viewBox: `0 0 ${TRACK_H} ${TRACK_W}`, role: 'img', 'aria-label': 'Race track, one lap of 62 spaces' });
     ui.root = sv('g', { transform: `translate(${TRACK_H} 0) rotate(90)` }); // the track is turned a quarter turn so it stands upright on a phone
     ui.root.innerHTML = trackMarkup();
     ui.nums = sv('g', { class: 'rlnums' });
@@ -171,8 +173,8 @@ export const redlineView = {
     if (boardW > 0) ui.nums.style.fontSize = `${((rootPx * 0.75 * 1.05) / (boardW / TRACK_H)).toFixed(1)}px`;
 
     // the cars
-    const carH = SPACE_LEN;
-    const carW = (SPACE_LEN * CAR_W) / CAR_H;
+    const carH = CAR_LEN;
+    const carW = (CAR_LEN * CAR_W) / CAR_H;
     view.seats.forEach((s, i) => {
       if (!ui.cars[i]) {
         const g = sv('g', { class: 'rlcar' });

@@ -809,6 +809,7 @@ button.hrlgroup { cursor: pointer; }
 .rlt-edge { fill: none; stroke: #dbe79b; stroke-width: 39; stroke-linejoin: round; }
 .rlt-road { fill: none; stroke: #1c1d1a; stroke-width: 33; stroke-linejoin: round; }
 .rlt-corner { fill: none; stroke: #f59e0b; stroke-width: 33; stroke-opacity: 0.8; }
+.rlt-cuts > * { stroke: #fff; stroke-width: 2; stroke-opacity: 0.9; }
 .rlt-marks > * { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linejoin: round; }
 .rlt-check rect { fill: #fff; }
 .rlt-num { fill: #fff; font-weight: 800; paint-order: stroke; stroke: #064e2b; stroke-width: 0.2em; stroke-linejoin: round; }
