@@ -19,7 +19,7 @@ Rules of engagement (standing rule, lifecycle, commit discipline, verification a
 
 ### Queue 136 — Redline: two cars can share a space (NOT YET AUTHORIZED; waiting for "go ahead and build it"; the user's proposal with a screenshot of 3 cars stacked behind each other, 2026-12-30)
 
-The user's problem: a car that is not in the lead always has cars in front it cannot pass, so cars stack up 3 deep, and in corners it has to go slow or take damage. The user's proposal: cars may share a space, like the pigs in Pig; a damage roll happens when a car comes up behind someone or lands on the same space; the cars are staggered so the track is two cars wide, the second car back one car length and to the left so the tyres do not overlap.
+The user's problem: a car that is not in the lead always has cars in front it cannot pass, so cars stack up 3 deep, and in corners it has to go slow or take damage. The user's proposal: cars may share a space, like the pigs in Pig; a damage roll happens when a car comes up behind someone or lands on the same space; the cars are staggered so the track is two cars wide, the second car to the left and back one tyre length (a few pixels, the user's correction) so the tyres do not overlap.
 
 **Rules.**
 - A car may end its move on a space that already has a car on it. That counts as a collision, like ending right behind a car: ONE black die, a 1 gives 1 LP to the mover and to the car it hit. Ending directly behind a car on the next space is still a collision (unchanged). Passing a car is still free.
@@ -28,7 +28,7 @@ The user's problem: a car that is not in the lead always has cars in front it ca
 - Spin-out, corners, 7 LP, the 250 ms dice rule and the bots' cost for a collision (1 in 6 for the mover) stay. The bot counts a space with a car on it as a collision, not a block.
 - Why the numbers stay fair: before, being stopped behind a car was a collision too, so the number of collisions does not go up; cars just stop losing distance.
 
-**Screen.** The first car on a space sits in the middle of the road as now. A second car on the same space is drawn one car length back along the road and to the left of it (the track is 44 wide, a car about 19, so two cars fit side by side with a small gap). On the short 37-unit spaces the back car reaches into the space behind; a little overlap is fine (the user). The car to move keeps its halo. Cars are drawn in the order of their place so the one in front is on top.
+**Screen.** The first car on a space sits in the middle of the road as now. A second car on the same space is drawn to the left of it (as the cars drive) and set back by one tyre length only, about 6 units (a tyre is about 15% of the car), so the two cars sit side by side and the tyres do not overlap (the user's correction: one tyre length, not a car length). The road is 44 wide and a car about 19, so two cars fit side by side; they reach a little onto the pale road edge *(Added by Claude. Change before authorizing if wanted.)*. The setback is small, so even on the short 37-unit spaces the back car stays on its own space. The car to move keeps its halo. Cars are drawn in the order of their place so the one in front is on top.
 
 **Old saves.** The rule changes how old logs replay, so a Redline game saved in v0.18 is cleared once (the flag `diceverse:redline:track` goes from 3 to 4) and the Log says so. `APP_VERSION` goes to 0.19.
 
