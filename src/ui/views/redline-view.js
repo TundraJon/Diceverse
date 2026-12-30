@@ -70,7 +70,7 @@ export const redlineView = {
      `Each turn: stay in your gear, or shift up or down one gear. Then roll that gear's die and move that many spaces. 1st gear (green) is slow and safe: ${GEAR_FACES[1].join(', ')}. 2nd gear (yellow): ${GEAR_FACES[2].join(', ')}. 3rd gear (red) is fast and wild: ${GEAR_FACES[3].join(', ')}.`,
      'Cars cannot share a space. You can drive past a car. If your move would end on a taken space, you stop right behind that car.',
      `Corners are the orange parts of the road: ${CORNERS.length} corners, 2 spaces each. A half circle is two corners. You must end a turn inside each corner once. If a move carries you past a corner you did not stop in, you take 1 LP for each space past it. LP means Life Points. At ${MAX_LP} LP you are out of the race.`,
-     'Collisions: if you end right behind another car, you both roll the black die. A 1 costs that car 1 LP. If your hit puts a car out, you take 1 LP.',
+     'Collisions: if you end right behind another car, roll the black die once. A 1 costs both cars 1 LP. If your hit puts a car out, you take 1 LP more.',
      'Spin-out: if a car takes 2 LP in one turn, it spins out. It stops where the second LP was taken, misses its next turn and restarts in 1st gear. A spun-out car is drawn turned sideways.',
      'If only one car is still running, it wins. Solo: finish the lap in as few turns as you can. If you reach 7 LP the run is lost.']
       .forEach((t) => sheet.appendChild(el('p', null, t)));
@@ -233,7 +233,7 @@ export const redlineView = {
     const blacks = el('div', 'rlblacks');
     if (d && d.black && d.black.length) d.black.forEach((v) => blacks.appendChild(blackDie(v, ctx, rolling && rolling !== 'gear' && ctx.tumble)));
     else blacks.appendChild(renderDie(null, { cls: 'rlblack' }));
-    bslot.append(el('div', 'mdlab', d && d.black && d.black.length > 1 ? 'Collision dice' : 'Black die'), blacks);
+    bslot.append(el('div', 'mdlab', rolling === 'coll' ? 'Collision die' : 'Black die'), blacks);
     ui.dicebox.append(gslot, bslot);
 
     ui.status.innerHTML = '';
@@ -344,11 +344,11 @@ export const redlineView = {
         break;
       case 'COLLISION_ROLLED':
         view.rolling = 'coll';
-        view.dice = { gear: view.dice && view.dice.gear, black: [ev.mine, ev.theirs] };
+        view.dice = { gear: view.dice && view.dice.gear, black: [ev.roll] };
         view.note = '';
         tumble = true;
         delay = ctx.reduced ? REVEAL_MS : SETTLE_MS;
-        after = `Collision: ${name(ev.seat)} rolls ${ev.mine}, ${name(ev.other)} rolls ${ev.theirs}`;
+        after = `Collision: the black die shows ${ev.roll}${ev.roll === 1 ? `, ${name(ev.seat)} and ${name(ev.other)} are both hit` : ''}`;
         break;
       case 'DAMAGE':
         seat.lp = ev.total;

@@ -167,11 +167,11 @@ export function ensureRedlineArt() {
   document.body.appendChild(sp);
 }
 
-// Build Log 134: the track changed (62 spaces, 14 corners), so a Redline game saved on the old track is cleared once.
+// Build Logs 134 and 135: the track and then the collision die changed, so a Redline game saved by an older version is cleared once.
 (function dropOldTrackSave() {
   try {
-    if (typeof localStorage === 'undefined' || localStorage.getItem('diceverse:redline:track') === '2') return;
+    if (typeof localStorage === 'undefined' || localStorage.getItem('diceverse:redline:track') === '3') return;
     localStorage.removeItem('diceverse:redline:save');
-    localStorage.setItem('diceverse:redline:track', '2');
+    localStorage.setItem('diceverse:redline:track', '3');
   } catch { /* storage may be blocked */ }
 })();

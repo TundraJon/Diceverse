@@ -17,16 +17,7 @@ Rules of engagement (standing rule, lifecycle, commit discipline, verification a
 
 ## Build Queue
 
-### Queue 135 — Redline: count the corner you land in after an overshoot, and one collision die that hurts both cars (NOT YET AUTHORIZED; waiting for "go ahead and build it"; from Planner 35 and 36, the user's words, 2026-12-30)
-
-**1. The corner fix (Planner 35).** A turn that ends inside the next corner after an overshoot counts as the stop for that corner. The earlier overshoot still costs its LP; the corner you stand in does not cost LP again next turn. Example that must work: a car on 23 (corner 23-24 credited), 2nd gear, roll 3, ends on 26 inside corner 25-26: 0 LP. Also: a car that landed on 23 by overshooting 21-22 (1 LP) and rolls 3 next turn takes 0 more LP. In `planMove`, when a corner was missed and the car ends inside the very next corner, that corner is the `stop` and `next` moves past it. If the move ends in a spin-out, no stop is credited *(Added by Claude. Change before authorizing if wanted.)*.
-
-**2. One collision die (Planner 36).** When a car ends right behind another car, ONE black die is rolled for the collision. On a 1 both cars take 1 LP (the user: "rolling a one damages both vehicles involved"). Odds: 1 in 6 that both are hurt. (Before, each car rolled its own die. The total LP expected per collision stays the same, 1/3, but the two cars are now hurt together.) Everything else stays: the mover still spins out only from LP taken in its own turn; the hit car never spins out from a collision; if the 1 puts the front car out (7 LP), the mover takes 1 more LP with no roll; the 7 LP rule and the bots' cost for a collision (1 in 6 for the mover) do not change. The black die shows one die in the dice box (not two); the banner says both cars were hit.
-
-**Old saves.** One die uses one random number instead of two, so a Redline game saved in v0.16 would replay differently: it is cleared once (the flag `diceverse:redline:track` goes from 2 to 3) and the Log says so. `APP_VERSION` goes to 0.17.
-
-**Checks.** Node: the user's example (23, roll 3, ends 26, 0 LP); a landing in the next corner after an overshoot gives the stop and 1 LP only; a real overshoot of the next corner still costs LP; a collision with a 1 gives both cars 1 LP, any other number gives none; the elimination penalty; seeded bot games end; the bots' LP per lap again. Playwright (0 JS errors): a full game, one die shown on a collision, a Solo run, a resumed save cleared once, the 250 ms dice rule, 3 phone sizes. Real-device check for the Log: the single collision die and its banner.
-
+_Empty — nothing queued right now._
 
 ## Build Planner
 
@@ -37,7 +28,7 @@ Why it went wrong (my reading of Build Log 133): I made each 180 degree turn one
 
 The user's layout is 14 corners = 28 spaces (4 single 90 degree turns and 5 half circles = 10 corners). The straights (404, 308, 182, 74, 78, 156 and 310 units) hold 34 spaces of about one car length, so the lap is 62 spaces, not 60 (a decision for the user: Queue). I simulated this layout in Node (scratch, nothing changed) with the current bot: about 3 to 5.6 LP per car per lap, and in 2-bot games a car is put out in about half of the games (the 7 LP may be too harsh; tune only after the user plays it).
 
-### Planner 35 — Redline: a car sitting in a corner spun out for 2 LP on a roll of 3 (the user's report from a real phone, 2026-12-30; not fixed, not authorized)
+### Planner 35 — Redline: a car sitting in a corner spun out for 2 LP on a roll of 3 (the user's report from a real phone, 2026-12-30; fixed in Build Log 135, v0.17)
 The user's car was in the S-curve (near spaces 22 and 23), nobody near it. It rolled a 3 and took 2 LP and spun out. The user expected no LP.
 
 What I found (read-only, Node replay of `planMove`; nothing changed): when a turn ends inside a corner but the car was carried past an earlier corner on the same move, the rules do NOT count that landing as a stop for the corner it is standing in (`lastMissed >= 0` gives `stop = null`; "landing in the next corner after an overshoot is not a stop" in my Build Log 133 tests). The car then sits on orange, next turn moves out of it, and is charged for that corner as well. In the S-curve, with 2-space corners, one roll of 3 can pass two such corners: 2 LP = a spin-out. Examples: car on 22 with corner 21-22 not credited, roll 3, ends on 24, 2 LP; car on 23 with corner 23-24 not credited, roll 3, ends on 26, 2 LP. I cannot see the user's saved game, so I cannot prove this was the exact path; it fits what the user saw (standing on orange, spun out in the S).
@@ -46,7 +37,7 @@ Confirmed by the user (2026-12-30): the car was on space 23 in 2nd gear, rolled 
 
 The user's own rule is "end a turn inside each corner once". Ending a turn on 22 after missing 19-20 is ending a turn inside 21-22, so I think the count should be given. Decision for the user: A (my pick) a turn that ends inside the next corner after an overshoot also counts as the stop for that corner; or B keep it as built.
 
-### Planner 36 — Redline: two bots collided, both rolled a 1 on the black die, each took 1 LP; the user thinks each should take 2 LP (the user's report, 2026-12-30; the user's answer: one die, a 1 hurts both cars; written up in Queue 135)
+### Planner 36 — Redline: two bots collided, both rolled a 1 on the black die, each took 1 LP; the user thinks each should take 2 LP (the user's report, 2026-12-30; the user's answer: one die, a 1 hurts both cars; built in Build Log 135, v0.17)
 The game follows the rule the user wrote down: each car that rolls a 1 takes 1 LP (Queue 133 "Collision"; the user's first text said "1-4 = 1 LP" on the D20). The code is `src/games/redline.js`, `COLLISION_ROLLED` and `DAMAGE` with cause `collision`. If a 1 cost 2 LP, the moving car would spin out (2 LP in its own turn); the user said neither car should spin out. Question for the user: should a 1 cost 2 LP, or 2 LP only when both cars roll a 1, or stay at 1 LP? My note: collisions already add to the damage (bots lose about 3 to 5 LP a lap), so more LP makes eliminations more common.
 
 ### Planner 33 — A trophy for the winner: only in the racing game, or in every game? (answered 2026-12-30: this game only; nothing to do)
@@ -1607,4 +1598,19 @@ Verification (scratch scripts, none committed): Node, the track: 14 corners of 2
 Needs a real-device check: the cut lines and the six-corner S-curve on a real screen; the car size on the 37 unit spaces; the bots' play (do they now use 1st gear through the S?); the number labels on a small phone.
 
 Notes (not fixed): (1) A Redline game saved on the old track is cleared once (the track changed, so the old log would replay wrong). (2) The grid car on space 62 touches the checkered line by about 4 units, because the car (40) is longer than half a space. (3) The Solo test bot-human that always picks 3rd gear loses every time on this track; that is a test fact, not an app bug.
+
+## Build Log 135 (completed)
+
+Two Redline fixes, v0.17 (Queue 135, from Planner 35 and 36: "Go ahead and build it").
+
+- [x] `src/games/redline.js`, `planMove`: after an overshoot, a turn that ends inside the very next corner is that corner's stop (`stop = lastMissed + 1`, `next` moves past it). The earlier overshoot still costs its LP. No stop is credited when the move is a spin-out (2 LP). The user's case: on 23 with corner 23-24 credited, roll 3, ends on 26: 0 LP; a car that overshot 21-22 and landed on 23 now owes nothing more for 23-24.
+- [x] `src/games/redline.js`, `resolveMove`: one black die per collision (`COLLISION_ROLLED` now has `roll`, not `mine` and `theirs`). A 1 gives both cars 1 LP (the mover first). The elimination rule is unchanged (a hit that puts the front car out costs the mover 1 more LP, no roll). Header comment updated.
+- [x] `src/ui/views/redline-view.js`: one black die is shown in the dice box with the label "Collision die" while it rolls; the banner says the die shows N, and that both cars are hit on a 1; the rules sheet says "roll the black die once. A 1 costs both cars 1 LP".
+- [x] `src/ui/redline-art.js`: the old-save flag `diceverse:redline:track` is now 3, so a Redline game saved by v0.16 or older is cleared once (one die uses one random number instead of two, so an old log would replay wrong). `APP_VERSION` is now 0.17. `index.html` and `sw.js` rebuilt.
+
+Verification (scratch scripts, none committed): Node, rules: 14 checks pass (the user's case; 23 credited, roll 3 = 0 LP, stop; 19 then roll 4 = 1 LP and the stop in 23-24, then 23 to 26 costs 0; 18 to 23 = 2 LP spin with no credit; a collision die of 1 = 1 LP each, of 2 or 6 = 0; one collision event; elimination gives front out and the mover 2 LP). Every seeded bot game ends. Bot numbers now (per car per lap): Solo 2.3 to 3.1 LP; 2 bots 3.4 to 4.2; 4 bots 4.4 to 5.2; about 1 in 6 collisions has a 1 (16 to 22%); a car is put out in 0.2 to 0.3 of 2-player games and 0.7 to 1.3 of 4-player games. A little less damage than v0.16 (the corner fix), nothing tuned. Playwright, 0 JS errors: a v0.16 save is cleared once and the menu shows v0.17; a resumed game where the human's roll causes a collision with a 1: one black die, label "Collision die", both cars went up 1 LP, and LP changed 4445 ms after the click (after the dice and the move, never before); a full game with 4 bold bots; 4 players at 4 phone sizes in 3 text sizes (no sideways scroll, no text under 12 px, ROLL on screen); a Pig game still ends with the trophy heading.
+
+Needs a real-device check: the single collision die and its banner; that a car landing in a corner after an overshoot is no longer charged; bots' damage feel (7 LP may still be harsh).
+
+Notes (not fixed): (1) A Redline game saved in an older version is cleared once. (2) My earlier explanation of Planner 35 ("landing in the next corner after an overshoot is not a stop", Build Log 133) was the cause; the user's exact numbers (23, roll 3, 26, 2 LP) matched it only when 23-24 was uncredited.
 
