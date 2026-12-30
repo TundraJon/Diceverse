@@ -162,10 +162,17 @@ export const redlineView = {
       swatch: colorOf(i),
       note: s.out ? 'OUT' : s.finished ? 'Finished' : `${GEAR_NAMES[s.gear]} · LP ${s.lp}/${MAX_LP}`,
     }));
-    renderScoreStrip(ui.scores, strip, view.current, 0, undefined, { target: LENGTH });
+    renderScoreStrip(ui.scores, strip, view.current, 0, undefined);
+    ui.scores.querySelectorAll('.chip').forEach((chip, i) => { // no "x / 62" line: the car on the track shows where it is (the chip keeps the words for a screen reader)
+      const tot = chip.querySelector('.total');
+      if (tot) tot.remove();
+      const q = view.seats[i];
+      chip.setAttribute('aria-label', `${q.name}: space ${Math.max(0, q.pos)} of ${LENGTH}, ${strip[i].note}`);
+    });
     ui.scores.classList.add('rlscores');
     ui.scores.style.setProperty('--n', String(strip.length <= 3 ? strip.length : 2)); // one row of chips for up to 3 cars
     ui.controls.classList.add('sticky');
+    ui.board.style.setProperty('--rlx', strip.length > 3 ? '478px' : '445px'); // the room the rest of the screen needs (4 cars = two rows of chips), so the board does not push the page into a scroll
 
     // the number labels keep a readable size (at least 12 px, in rem) however much the track is scaled
     const boardW = ui.svg.getBoundingClientRect().width;

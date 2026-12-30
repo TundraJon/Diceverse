@@ -802,7 +802,7 @@ button.hrlgroup { cursor: pointer; }
 
 /* ---- Redline (the racing game) ---- */
 .table.rltable { flex: none; justify-content: flex-start; align-items: stretch; gap: 8px; min-height: 0; padding: 0; }
-.rlboard { position: relative; width: min(100%, max(230px, calc((100dvh - 440px) * 510 / 600))); aspect-ratio: 510 / 600; margin: 0 auto; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #009c41; }
+.rlboard { position: relative; width: min(100%, max(230px, calc((100dvh - var(--rlx, 445px)) * 510 / 600))); aspect-ratio: 510 / 600; margin: 0 auto; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #009c41; }
 .rlboard svg { display: block; width: 100%; height: 100%; }
 .rlt-grass { fill: #009c41; }
 .rlt-shoulder { fill: none; stroke: #1c1d1a; stroke-width: 44; stroke-linejoin: round; }

@@ -40,7 +40,7 @@ The user's own rule is "end a turn inside each corner once". Ending a turn on 22
 ### Planner 36 — Redline: two bots collided, both rolled a 1 on the black die, each took 1 LP; the user thinks each should take 2 LP (the user's report, 2026-12-30; the user's answer: one die, a 1 hurts both cars; built in Build Log 135, v0.17)
 The game follows the rule the user wrote down: each car that rolls a 1 takes 1 LP (Queue 133 "Collision"; the user's first text said "1-4 = 1 LP" on the D20). The code is `src/games/redline.js`, `COLLISION_ROLLED` and `DAMAGE` with cause `collision`. If a 1 cost 2 LP, the moving car would spin out (2 LP in its own turn); the user said neither car should spin out. Question for the user: should a 1 cost 2 LP, or 2 LP only when both cars roll a 1, or stay at 1 LP? My note: collisions already add to the damage (bots lose about 3 to 5 LP a lap), so more LP makes eliminations more common.
 
-### Planner 37 — Redline: the page scrolls on a phone; maybe drop the "0 / 62" line and the track numbers (the user's report with a screenshot, 2026-12-30; not decided, not changed)
+### Planner 37 — Redline: the page scrolls on a phone; maybe drop the "0 / 62" line and the track numbers (the user's report with a screenshot, 2026-12-30; option A built in Build Log 136, v0.18)
 4 players on a phone (about 411 px wide): the page scrolls, and the dice box sits under the ROLL button. The user: "I don't think we need the 0/62 line at all, and probably don't need the numbers around the track either." The "x / 62" line is one line in each score chip (4 players = 2 rows of chips, so about 50 px saved). The track numbers are drawn inside the board, so removing them saves no height. Note: the help line says "Next: spaces 2 to 3. Stop in it." and uses those numbers; without them that line would need new words (for example "Orange = corner. Stop in it."). Options: A (my pick) remove only the "x / 62" line now and keep the numbers; B remove both and reword the help line.
 
 ### Planner 33 — A trophy for the winner: only in the racing game, or in every game? (answered 2026-12-30: this game only; nothing to do)
@@ -1616,4 +1616,15 @@ Verification (scratch scripts, none committed): Node, rules: 14 checks pass (the
 Needs a real-device check: the single collision die and its banner; that a car landing in a corner after an overshoot is no longer charged; bots' damage feel (7 LP may still be harsh).
 
 Notes (not fixed): (1) A Redline game saved in an older version is cleared once. (2) My earlier explanation of Planner 35 ("landing in the next corner after an overshoot is not a stop", Build Log 133) was the cause; the user's exact numbers (23, roll 3, 26, 2 LP) matched it only when 23-24 was uncredited.
+
+## Build Log 136 (completed)
+
+The "x / 62" line is gone from the Redline score chips, v0.18 (Planner 37, the user's option A: "remove only the 0/62 line, go ahead and build it"). The track numbers stay.
+
+- [x] `src/ui/views/redline-view.js`: the big space total and the "/ 62" are no longer drawn in the chips (the chip keeps the name, turns, gear and LP); the chip's screen-reader label says "space N of 62" and the gear and LP. The board gets a CSS variable `--rlx` (445 px for 1 to 3 cars, 478 px for 4 cars) that says how much room the rest of the screen needs.
+- [x] `src/ui/theme.css`: `.rlboard` width uses `var(--rlx, 445px)` instead of the fixed 440 px. `APP_VERSION` is now 0.18. `index.html` and `sw.js` rebuilt.
+
+Verification (scratch scripts, none committed): Playwright, 0 JS errors. 390x844 at Normal text: the chips are 63 px (3 cars) and 99 px (4 cars) tall instead of 147 px; the page is 845 px tall in a 844 px window (the 1 px is the app's usual page height, no scroll you can see), the dice box and the ROLL button are both on the first screen (screenshot checked); the 4-car board is 311 px wide (was 343). Phone sizes 360x740, 320x640, 768x1024 and the Large and Larger text sizes: no sideways scroll, no text under 12 px, track numbers 12 px or more, ROLL always on screen; a full game vs 2 bots still ends with the trophy sheet. Not fixed: at 360x740 and 320x640, and at the Large and Larger text sizes, the page still scrolls a little (the ROLL button stays on screen); the user can say if they want that tightened.
+
+Needs a real-device check: that the page no longer scrolls on the user's phone at its usual text size; the smaller 4-car board.
 
