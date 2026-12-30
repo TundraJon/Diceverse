@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 920" width="360" height="920">
+  <defs>
+    <style>
+      .grass-bg {
+        fill: #009c41;
+      }
+      .asphalt {
+        fill: #1c1d1a;
+      }
+      .edge-line {
+        fill: none;
+        stroke: #dbe79b;
+        stroke-width: 7;
+        stroke-linecap: butt;
+      }
+      .center-line {
+        fill: none;
+        stroke: #ffffff;
+        stroke-width: 7;
+        stroke-linecap: butt;
+      }
+      .checker {
+        fill: #ffffff;
+      }
+    </style>
+  </defs>
+
+  <!-- Green Background -->
+  <rect id="background" class="grass-bg" width="360" height="920" />
+
+  <!-- ==================== 1. TOP CURVED TRACK (2x 90° Bends) ==================== -->
+  <g id="top-curves">
+    <title>Top Curved Track Pieces</title>
+    <!-- Top Left 90° Curve -->
+    <g id="curve-top-left">
+      <path class="asphalt" d="
+        M 40,190
+        A 138,138 0 0,1 178,52
+        L 178,130
+        A 60,60 0 0,0 118,190
+        Z" />
+      <!-- Outer Yellow-Green Edge -->
+      <path class="edge-line" d="M 48,190 A 130,130 0 0,1 178,60" />
+      <!-- Inner Yellow-Green Edge -->
+      <path class="edge-line" d="M 110,190 A 68,68 0 0,1 178,122" />
+      <!-- White Center Line -->
+      <path class="center-line" d="M 79,190 A 99,99 0 0,1 178,91" />
+    </g>
+
+    <!-- Top Right 90° Curve -->
+    <g id="curve-top-right">
+      <path class="asphalt" d="
+        M 182,52
+        A 138,138 0 0,1 320,190
+        L 242,190
+        A 60,60 0 0,0 182,130
+        Z" />
+      <!-- Outer Yellow-Green Edge -->
+      <path class="edge-line" d="M 182,60 A 130,130 0 0,1 312,190" />
+      <!-- Inner Yellow-Green Edge -->
+      <path class="edge-line" d="M 182,122 A 68,68 0 0,1 250,190" />
+      <!-- White Center Line -->
+      <path class="center-line" d="M 182,91 A 99,99 0 0,1 281,190" />
+    </g>
+  </g>
+
+  <!-- ==================== 2. FULL STRAIGHT (DASHED CENTER) ==================== -->
+  <g id="straight-full-dashed" transform="translate(40, 212)">
+    <title>Full Straight Track (Dashed Center Line)</title>
+    <rect class="asphalt" x="0" y="0" width="276" height="78" />
+    <line class="edge-line" x1="0" y1="8" x2="276" y2="8" />
+    <line class="edge-line" x1="0" y1="70" x2="276" y2="70" />
+    <!-- 3 White Dashes -->
+    <line class="center-line" x1="0" y1="39" x2="48" y2="39" />
+    <line class="center-line" x1="88" y1="39" x2="136" y2="39" />
+    <line class="center-line" x1="184" y1="39" x2="232" y2="39" />
+  </g>
+
+  <!-- ==================== 3. FULL STRAIGHT (BLANK) ==================== -->
+  <g id="straight-full-blank" transform="translate(40, 314)">
+    <title>Full Straight Track (No Center Line)</title>
+    <rect class="asphalt" x="0" y="0" width="276" height="78" />
+    <line class="edge-line" x1="0" y1="8" x2="276" y2="8" />
+    <line class="edge-line" x1="0" y1="70" x2="276" y2="70" />
+  </g>
+
+  <!-- ==================== 4. TWO HALF STRAIGHTS (DASHED) ==================== -->
+  <g id="straights-half-row-1" transform="translate(40, 418)">
+    <title>Half Straight Track Pieces (Dashed)</title>
+    <!-- Left Half -->
+    <g id="straight-half-left-dashed">
+      <rect class="asphalt" x="0" y="0" width="138" height="78" />
+      <line class="edge-line" x1="0" y1="8" x2="138" y2="8" />
+      <line class="edge-line" x1="0" y1="70" x2="138" y2="70" />
+      <line class="center-line" x1="0" y1="39" x2="50" y2="39" />
+      <line class="center-line" x1="88" y1="39" x2="138" y2="39" />
+    </g>
+    <!-- Right Half -->
+    <g id="straight-half-right-dashed" transform="translate(142, 0)">
+      <rect class="asphalt" x="0" y="0" width="138" height="78" />
+      <line class="edge-line" x1="0" y1="8" x2="138" y2="8" />
+      <line class="edge-line" x1="0" y1="70" x2="138" y2="70" />
+      <line class="center-line" x1="0" y1="39" x2="50" y2="39" />
+    </g>
+  </g>
+
+  <!-- ==================== 5. HALF, QUARTER & EIGHTH STRAIGHTS ==================== -->
+  <g id="straights-mixed-row" transform="translate(40, 522)">
+    <title>Mixed Length Straight Track Pieces</title>
+    <!-- Left Half (Blank) -->
+    <g id="straight-half-blank">
+      <rect class="asphalt" x="0" y="0" width="138" height="78" />
+      <line class="edge-line" x1="0" y1="8" x2="138" y2="8" />
+      <line class="edge-line" x1="0" y1="70" x2="138" y2="70" />
+    </g>
+    <!-- Middle-Right Quarter (Blank) -->
+    <g id="straight-quarter-blank" transform="translate(142, 0)">
+      <rect class="asphalt" x="0" y="0" width="56" height="78" />
+      <line class="edge-line" x1="0" y1="8" x2="56" y2="8" />
+      <line class="edge-line" x1="0" y1="70" x2="56" y2="70" />
+    </g>
+    <!-- Small Blank Connector -->
+    <g id="straight-short-blank" transform="translate(208, 0)">
+      <rect class="asphalt" x="0" y="0" width="28" height="78" />
+      <line class="edge-line" x1="0" y1="8" x2="28" y2="8" />
+      <line class="edge-line" x1="0" y1="70" x2="28" y2="70" />
+    </g>
+    <!-- Small Dashed Connector -->
+    <g id="straight-short-dashed" transform="translate(248, 0)">
+      <rect class="asphalt" x="0" y="0" width="28" height="78" />
+      <line class="edge-line" x1="0" y1="8" x2="28" y2="8" />
+      <line class="edge-line" x1="0" y1="70" x2="28" y2="70" />
+      <line class="center-line" x1="0" y1="39" x2="28" y2="39" />
+    </g>
+  </g>
+
+  <!-- ==================== 6. START/FINISH & HALF STRAIGHT ==================== -->
+  <g id="straights-start-finish-row" transform="translate(40, 626)">
+    <title>Start/Finish Line and Half Straight</title>
+    <!-- Left Half with Checkered Start/Finish Line -->
+    <g id="straight-start-finish">
+      <rect class="asphalt" x="0" y="0" width="138" height="78" />
+      <line class="edge-line" x1="0" y1="8" x2="138" y2="8" />
+      <line class="edge-line" x1="0" y1="70" x2="138" y2="70" />
+      <!-- White Center Line Segment -->
+      <line class="center-line" x1="88" y1="39" x2="138" y2="39" />
+      <!-- Checkered Flag Pattern (2 columns x 7 rows) -->
+      <g id="checkered-pattern" transform="translate(16, 0)">
+        <!-- Column 1 (left) -->
+        <rect class="checker" x="0" y="11.1" width="11" height="11.1" />
+        <rect class="checker" x="0" y="33.4" width="11" height="11.1" />
+        <rect class="checker" x="0" y="55.7" width="11" height="11.1" />
+        <!-- Column 2 (right) -->
+        <rect class="checker" x="11" y="0" width="11" height="11.1" />
+        <rect class="checker" x="11" y="22.3" width="11" height="11.1" />
+        <rect class="checker" x="11" y="44.6" width="11" height="11.1" />
+        <rect class="checker" x="11" y="66.9" width="11" height="11.1" />
+      </g>
+    </g>
+    <!-- Right Half with End Dash -->
+    <g id="straight-half-right-end-dash" transform="translate(142, 0)">
+      <rect class="asphalt" x="0" y="0" width="138" height="78" />
+      <line class="edge-line" x1="0" y1="8" x2="138" y2="8" />
+      <line class="edge-line" x1="0" y1="70" x2="138" y2="70" />
+      <line class="center-line" x1="88" y1="39" x2="138" y2="39" />
+    </g>
+  </g>
+
+  <!-- ==================== 7. BOTTOM CURVED TRACK (2x 90° Bends) ==================== -->
+  <g id="bottom-curves">
+    <title>Bottom Curved Track Pieces</title>
+    <!-- Bottom Left 90° Curve -->
+    <g id="curve-bottom-left">
+      <path class="asphalt" d="
+        M 40,730
+        A 138,138 0 0,0 178,868
+        L 178,790
+        A 60,60 0 0,1 118,730
+        Z" />
+      <!-- Outer Yellow-Green Edge -->
+      <path class="edge-line" d="M 48,730 A 130,130 0 0,0 178,860" />
+      <!-- Inner Yellow-Green Edge -->
+      <path class="edge-line" d="M 110,730 A 68,68 0 0,0 178,798" />
+      <!-- White Center Line -->
+      <path class="center-line" d="M 79,730 A 99,99 0 0,0 178,829" />
+    </g>
+
+    <!-- Bottom Right 90° Curve -->
+    <g id="curve-bottom-right">
+      <path class="asphalt" d="
+        M 182,868
+        A 138,138 0 0,0 320,730
+        L 242,730
+        A 60,60 0 0,1 182,790
+        Z" />
+      <!-- Outer Yellow-Green Edge -->
+      <path class="edge-line" d="M 182,860 A 130,130 0 0,0 312,730" />
+      <!-- Inner Yellow-Green Edge -->
+      <path class="edge-line" d="M 182,798 A 68,68 0 0,0 250,730" />
+      <!-- White Center Line -->
+      <path class="center-line" d="M 182,829 A 99,99 0 0,0 281,730" />
+    </g>
+  </g>
+</svg>
