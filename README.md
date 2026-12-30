@@ -17,7 +17,16 @@ Rules of engagement (standing rule, lifecycle, commit discipline, verification a
 
 ## Build Queue
 
-_Empty — nothing queued right now._
+### Queue 135 — Redline: count the corner you land in after an overshoot, and one collision die that hurts both cars (NOT YET AUTHORIZED; waiting for "go ahead and build it"; from Planner 35 and 36, the user's words, 2026-12-30)
+
+**1. The corner fix (Planner 35).** A turn that ends inside the next corner after an overshoot counts as the stop for that corner. The earlier overshoot still costs its LP; the corner you stand in does not cost LP again next turn. Example that must work: a car on 23 (corner 23-24 credited), 2nd gear, roll 3, ends on 26 inside corner 25-26: 0 LP. Also: a car that landed on 23 by overshooting 21-22 (1 LP) and rolls 3 next turn takes 0 more LP. In `planMove`, when a corner was missed and the car ends inside the very next corner, that corner is the `stop` and `next` moves past it. If the move ends in a spin-out, no stop is credited *(Added by Claude. Change before authorizing if wanted.)*.
+
+**2. One collision die (Planner 36).** When a car ends right behind another car, ONE black die is rolled for the collision. On a 1 both cars take 1 LP (the user: "rolling a one damages both vehicles involved"). Odds: 1 in 6 that both are hurt. (Before, each car rolled its own die. The total LP expected per collision stays the same, 1/3, but the two cars are now hurt together.) Everything else stays: the mover still spins out only from LP taken in its own turn; the hit car never spins out from a collision; if the 1 puts the front car out (7 LP), the mover takes 1 more LP with no roll; the 7 LP rule and the bots' cost for a collision (1 in 6 for the mover) do not change. The black die shows one die in the dice box (not two); the banner says both cars were hit.
+
+**Old saves.** One die uses one random number instead of two, so a Redline game saved in v0.16 would replay differently: it is cleared once (the flag `diceverse:redline:track` goes from 2 to 3) and the Log says so. `APP_VERSION` goes to 0.17.
+
+**Checks.** Node: the user's example (23, roll 3, ends 26, 0 LP); a landing in the next corner after an overshoot gives the stop and 1 LP only; a real overshoot of the next corner still costs LP; a collision with a 1 gives both cars 1 LP, any other number gives none; the elimination penalty; seeded bot games end; the bots' LP per lap again. Playwright (0 JS errors): a full game, one die shown on a collision, a Solo run, a resumed save cleared once, the 250 ms dice rule, 3 phone sizes. Real-device check for the Log: the single collision die and its banner.
+
 
 ## Build Planner
 
@@ -37,7 +46,7 @@ Confirmed by the user (2026-12-30): the car was on space 23 in 2nd gear, rolled 
 
 The user's own rule is "end a turn inside each corner once". Ending a turn on 22 after missing 19-20 is ending a turn inside 21-22, so I think the count should be given. Decision for the user: A (my pick) a turn that ends inside the next corner after an overshoot also counts as the stop for that corner; or B keep it as built.
 
-### Planner 36 — Redline: two bots collided, both rolled a 1 on the black die, each took 1 LP; the user thinks each should take 2 LP (the user's report, 2026-12-30; not decided, not changed)
+### Planner 36 — Redline: two bots collided, both rolled a 1 on the black die, each took 1 LP; the user thinks each should take 2 LP (the user's report, 2026-12-30; the user's answer: one die, a 1 hurts both cars; written up in Queue 135)
 The game follows the rule the user wrote down: each car that rolls a 1 takes 1 LP (Queue 133 "Collision"; the user's first text said "1-4 = 1 LP" on the D20). The code is `src/games/redline.js`, `COLLISION_ROLLED` and `DAMAGE` with cause `collision`. If a 1 cost 2 LP, the moving car would spin out (2 LP in its own turn); the user said neither car should spin out. Question for the user: should a 1 cost 2 LP, or 2 LP only when both cars roll a 1, or stay at 1 LP? My note: collisions already add to the damage (bots lose about 3 to 5 LP a lap), so more LP makes eliminations more common.
 
 ### Planner 33 — A trophy for the winner: only in the racing game, or in every game? (answered 2026-12-30: this game only; nothing to do)
