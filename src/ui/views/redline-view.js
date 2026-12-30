@@ -25,6 +25,10 @@ const FALLBACK = ['#e5484d', '#3b82f6', '#22c55e', '#facc15']; // a car's colour
 const GEAR_COLORS = { 1: '#22c55e', 2: '#facc15', 3: '#ef4444' };
 const GEAR_CLASS = { 1: 'rlg1', 2: 'rlg2', 3: 'rlg3' };
 const LANE = 9.5; // two cars on one space: each this far from the middle of the road (to its right or left)
+const SPUN_BACK = 20; // a spun-out car (sideways, 19 across the road) and a car that is not spun on one space: the spun car this far back,
+const FRONT_OF_SPUN = 9.5; // the other car this far forward, so they do not overlap (a little of each reaches into the next space)
+let sparkCount = 0; // every collision with damage gets a new number, so its sparks play once
+const SPIN_MS = 1000; // a spin-out turns the car 450 degrees in about a second
 const TYRE = 6; // and the later car is set back one tyre length, so the tyres do not overlap
 const MS_PER_SPACE = 140; // how long a car takes for one space
 
@@ -135,12 +139,19 @@ export const redlineView = {
       ui.nums.appendChild(t);
     });
     ui.carsG = sv('g', { class: 'rlcars' });
-    ui.root.append(ui.nums, ui.carsG);
+    ui.root.append(ui.nums);
+    ui.smokeG = sv('g', { class: 'rlsmokes' });
+    ui.sparkG = sv('g', { class: 'rlsparks' });
+    ui.root.append(ui.carsG, ui.smokeG, ui.sparkG);
     ui.svg.appendChild(ui.root);
     ui.board.appendChild(ui.svg);
     ui.cars = [];
     ui.dist = [];
     ui.lane = [];
+    ui.spin = {};
+    ui.rotWas = [];
+    ui.wreck = [];
+    ui.sparkSeen = 0;
     ui.anim = {};
     ui.lastCurrent = -1;
     ui.help = el('div', 'rlhelp');
@@ -198,8 +209,12 @@ export const redlineView = {
       g.style.setProperty('--car', colorOf(i));
       g.setAttribute('class', `rlcar${i === view.current && !over ? ' on' : ''}${s.rot ? ' spun' : ''}${s.out ? ' out' : ''}`);
       g.setAttribute('aria-label', `${s.name}${s.out ? ', out' : `, space ${Math.max(0, s.pos)}`}`);
-      const mates = view.seats.map((q, k) => k).filter((k) => k !== i && !view.seats[k].out && !view.seats[k].finished && view.seats[k].pos === s.pos && s.pos < 63);
-      ui.lane[i] = !mates.length || s.out ? { lat: 0, back: 0 } : (s.arr || 0) > Math.max(...mates.map((k) => view.seats[k].arr || 0)) ? { lat: LANE, back: TYRE } : { lat: -LANE, back: 0 }; // two on a space: side by side, the later car on the left and one tyre length back
+      ui.lane[i] = laneFor(view, i);
+      if (s.out && !ui.wreck[i]) ui.wreck[i] = wreckSpot(ui, view, i);
+      if (!s.out && ui.wreck[i]) { delete ui.wreck[i]; if (ui.smokes && ui.smokes[i]) { ui.smokes[i].remove(); delete ui.smokes[i]; } }
+      if (s.out && ui.wreck[i] && !(ui.smokes && ui.smokes[i])) ui.smokes = Object.assign(ui.smokes || {}, { [i]: smokeAt(ui, ui.wreck[i]) });
+      if (s.rot && ui.rotWas[i] === false && !fast && !ctx.reduced) { ui.spin[i] = { t0: performance.now() }; runAnim(ui); } // it has just spun out: the 450 degree turn
+      ui.rotWas[i] = !!s.rot;
       const target = spaceDist(s.pos);
       if (ui.dist[i] === undefined || fast || ctx.reduced || Math.abs(target - ui.dist[i]) < 0.01) {
         ui.dist[i] = target;
@@ -213,6 +228,10 @@ export const redlineView = {
         placeCar(ui, i, ui.dist[i], s.rot);
       }
     });
+    if (view.spark && view.spark.n !== ui.sparkSeen) { // damage in a collision: sparks between the two cars for about a second
+      ui.sparkSeen = view.spark.n;
+      sparksBetween(ui, view.spark.a, view.spark.b, ctx.reduced);
+    }
     if (ui.lastCurrent !== view.current && ui.cars[view.current]) { ui.carsG.appendChild(ui.cars[view.current]); ui.lastCurrent = view.current; } // the car to move is drawn on top
 
     // help line: what the orange road is, and the next corner of the car to move
@@ -358,6 +377,7 @@ export const redlineView = {
       case 'COLLISION_ROLLED':
         view.rolling = 'coll';
         view.dice = { gear: view.dice && view.dice.gear, black: [ev.roll] };
+        view.coll = { seat: ev.seat, other: ev.other };
         view.note = '';
         tumble = true;
         delay = ctx.reduced ? REVEAL_MS : SETTLE_MS;
@@ -369,6 +389,7 @@ export const redlineView = {
         if (ev.cause === 'overshoot') view.note = `${name(ev.seat)} ${verb(ev.seat, 'takes', 'take')} ${ev.lp} LP (corner)`;
         ctx.announce(`${view.note}. ${ev.total} of ${MAX_LP}`);
         if (isMe(seat)) ctx.vibrate();
+        if (ev.cause === 'collision' && view.coll && ev.seat === view.coll.seat) view.spark = { n: ++sparkCount, a: view.coll.seat, b: view.coll.other }; // once per collision, at the car that moved
         delay = ctx.reduced ? 500 : 800;
         break;
       case 'ELIMINATED':
@@ -408,15 +429,94 @@ export const redlineView = {
   },
 };
 
+// Where car i sits on its space. Alone: the middle. Two cars on a space: side by side (the later one on the left of the way it heads and one tyre length back); two spun-out cars face across the
+// road, so their left is the way the road runs: one behind the other, the later one ahead; a spun-out car with a car that is not spun: the spun car at the back, the other in front of it.
+function laneFor(view, i) {
+  const s = view.seats[i];
+  const mates = view.seats.map((q, k) => k).filter((k) => k !== i && !view.seats[k].out && !view.seats[k].finished && view.seats[k].pos === s.pos && s.pos < 63);
+  if (!mates.length || s.out) return { lat: 0, back: 0 };
+  const m = view.seats[mates[0]];
+  const later = (s.arr || 0) > Math.max(...mates.map((k) => view.seats[k].arr || 0));
+  if (s.rot && m.rot) return { lat: 0, back: later ? -LANE : LANE };
+  if (s.rot) return { lat: 0, back: SPUN_BACK };
+  if (m.rot) return { lat: 0, back: -FRONT_OF_SPUN };
+  return later ? { lat: LANE, back: TYRE } : { lat: -LANE, back: 0 };
+}
+
+// A car that is out leaves the road: it goes on the grass beside the space where it went out, on the side with more room (away from other roads, other wrecks and the number labels), turned a little.
+function wreckSpot(ui, view, i) {
+  const c = pointAt(spaceDist(view.seats[i].pos));
+  const road = [];
+  for (let d = 0; d < TRACK_LENGTH; d += 4) road.push(pointAt(d));
+  const labels = spotsForNumbers();
+  let best = null;
+  for (const [sg, off] of [[1, 46], [-1, 46], [1, 60], [-1, 60]]) {
+    const x = c.x + Math.cos(c.a + (sg * Math.PI) / 2) * off;
+    const y = c.y + Math.sin(c.a + (sg * Math.PI) / 2) * off;
+    let near = Infinity;
+    for (const q of road) near = Math.min(near, Math.hypot(q.x - x, q.y - y) - 38);
+    for (const l of labels) near = Math.min(near, Math.hypot(l.x - x, l.y - y) - 22);
+    ui.wreck.forEach((w, k) => { if (w && k !== i) near = Math.min(near, Math.hypot(w.x - x, w.y - y) - 34); });
+    if (x < 24 || y < 24 || x > TRACK_W - 24 || y > TRACK_H - 24) near = -999;
+    if (!best || near > best.near) best = { x, y, near, sg };
+  }
+  return { x: best.x, y: best.y, deg: (c.a * 180) / Math.PI - 90 + best.sg * 35 };
+}
+
+// Grey smoke from a wreck: three puffs that rise, grow and fade, in a loop (still puffs with reduced motion).
+function smokeAt(ui, w) {
+  const g = sv('g', { class: 'rlsmoke', transform: `translate(${w.x.toFixed(1)} ${w.y.toFixed(1)})` });
+  [[0, 0, -6], [0.6, 1, 5], [1.2, 0, -2]].forEach(([delay, dark, sy]) => {
+    const c = sv('circle', { r: 5, class: dark ? 'rlpuff dark' : 'rlpuff' });
+    c.style.animationDelay = `${delay}s`;
+    c.style.setProperty('--sy', `${sy}px`);
+    g.appendChild(c);
+  });
+  ui.smokeG.appendChild(g);
+  return g;
+}
+
+// Sparks where two cars hit (about a second; one short flash with reduced motion).
+function sparksBetween(ui, a, b, reduced) {
+  const at = (k) => { const m = ui.cars[k] && /translate\(([-\d.]+) ([-\d.]+)\)/.exec(ui.cars[k].getAttribute('transform') || ''); return m ? [Number(m[1]), Number(m[2])] : null; };
+  const pa = at(a);
+  const pb = at(b);
+  if (!pa || !pb) return;
+  const g = sv('g', { class: 'rlspark', transform: `translate(${((pa[0] + pb[0]) / 2).toFixed(1)} ${((pa[1] + pb[1]) / 2).toFixed(1)})` });
+  if (reduced) g.appendChild(sv('circle', { r: 9, class: 'rlflash' }));
+  else {
+    for (let n = 0; n < 10; n++) {
+      const ang = ((n * 36 + (n % 2) * 11) * Math.PI) / 180;
+      const dist = 16 + (n % 3) * 5;
+      const l = sv('line', { x1: 0, y1: 0, x2: (Math.cos(ang) * 4.5).toFixed(2), y2: (Math.sin(ang) * 4.5).toFixed(2), class: n % 2 ? 'rlsp b' : 'rlsp' });
+      l.style.setProperty('--dx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
+      l.style.setProperty('--dy', `${(Math.sin(ang) * dist).toFixed(1)}px`);
+      g.appendChild(l);
+    }
+  }
+  ui.sparkG.appendChild(g);
+  setTimeout(() => g.remove(), reduced ? 400 : 1100);
+}
+
 // Puts car i at `d` units along the road, nose along the road (turned a quarter turn when it has spun out).
 function placeCar(ui, i, d, spun) {
   const g = ui.cars[i];
   if (!g) return;
+  const w = ui.wreck && ui.wreck[i];
+  if (w && g.classList.contains('out')) { // a wreck: on the grass, turned a little
+    g.setAttribute('transform', `translate(${w.x.toFixed(2)} ${w.y.toFixed(2)}) rotate(${w.deg.toFixed(1)})`);
+    return;
+  }
   const ln = ui.lane[i] || { lat: 0, back: 0 };
-  const p = pointAt(d - ln.back);
-  const x = p.x + Math.sin(p.a) * ln.lat; // lat > 0 is the left of the way the car is heading
-  const y = p.y - Math.cos(p.a) * ln.lat;
-  const deg = (p.a * 180) / Math.PI - 90 + (spun ? 90 : 0);
+  const p = pointAt(d); // two cars on a space share the heading of the middle of the space, so they sit parallel (also on a bend)
+  const x = p.x - Math.cos(p.a) * ln.back + Math.sin(p.a) * ln.lat; // back: along the road; lat > 0: the left of the way the car is heading
+  const y = p.y - Math.sin(p.a) * ln.back - Math.cos(p.a) * ln.lat;
+  let deg = (p.a * 180) / Math.PI - 90 + (spun ? 90 : 0);
+  const sp = ui.spin && ui.spin[i];
+  if (sp) { // the spin-out: 450 degrees to the right (a full turn and 90 more), fast at first and slowing down
+    const t = Math.min(1, (performance.now() - sp.t0) / SPIN_MS);
+    deg = (p.a * 180) / Math.PI - 90 + 450 * (1 - (1 - t) ** 3);
+  }
   g.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${deg.toFixed(1)})`);
 }
 
@@ -433,6 +533,11 @@ function runAnim(ui) {
       ui.dist[k] = a.from + (a.to - a.from) * e;
       placeCar(ui, Number(k), ui.dist[k], ui.view && ui.view.seats[k] && ui.view.seats[k].rot);
       if (t >= 1) delete ui.anim[k]; else any = true;
+    });
+    Object.keys(ui.spin).forEach((k) => {
+      const done = now - ui.spin[k].t0 >= SPIN_MS;
+      placeCar(ui, Number(k), ui.dist[k], ui.view && ui.view.seats[k] && ui.view.seats[k].rot);
+      if (done) delete ui.spin[k]; else any = true;
     });
     if (any && ui.table && ui.table.isConnected) requestAnimationFrame(step); else ui.animRunning = false;
   };

@@ -815,7 +815,17 @@ button.hrlgroup { cursor: pointer; }
 .rlt-num { fill: #fff; font-weight: 800; paint-order: stroke; stroke: #064e2b; stroke-width: 0.2em; stroke-linejoin: round; }
 .rlhalo { fill: var(--car, #e5484d); opacity: 0; }
 .rlcar.on .rlhalo { opacity: 0.45; }
-.rlcar.out { visibility: hidden; }
+.rlcar.out { filter: brightness(0.8); }
+.rlpuff { fill: #b7bcc4; opacity: 0; transform-box: fill-box; transform-origin: center; animation: rlsmoke 1.8s linear infinite; }
+.rlpuff.dark { fill: #868c96; }
+@keyframes rlsmoke { 0% { opacity: 0; transform: translate(0, 0) scale(0.5); } 15% { opacity: 0.75; } 100% { opacity: 0; transform: translate(-30px, var(--sy, 0px)) scale(1.9); } }
+.rlsp { stroke: #fde047; stroke-width: 1.8; stroke-linecap: round; opacity: 0; animation: rlspark 1s ease-out both; }
+.rlsp.b { stroke: #fb923c; }
+@keyframes rlspark { 0% { opacity: 1; transform: translate(0, 0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+.rlflash { fill: #fde047; opacity: 0; animation: rlflash 0.35s ease-out both; }
+@keyframes rlflash { 0% { opacity: 0.95; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.6); } }
+.die.rlblack .pip.danger { min-height: 0; border: 0; border-radius: 50%; } /* the 1 pip has the class danger, so the red button rule (min-height 48px, line 303) made it 48 px tall: Redline's black die only */
+@media (prefers-reduced-motion: reduce) { .rlpuff { animation: none; opacity: 0.6; } .rlpuff:nth-child(3) { display: none; } }
 .rlhelp { font-size: 0.8rem; color: var(--muted); text-align: center; }
 .rlswatch { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 2px; background: #f59e0b; vertical-align: -0.05em; }
 .rlgears { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
