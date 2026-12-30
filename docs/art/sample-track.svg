@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 510" width="600" height="510">
+  <defs>
+    <style>
+      .grass-bg {
+        fill: #009c41;
+      }
+      .asphalt {
+        fill: none;
+        stroke: #1c1d1a;
+        stroke-width: 44;
+        stroke-linecap: butt;
+        stroke-linejoin: round;
+      }
+      .edge-outer {
+        fill: none;
+        stroke: #dbe79b;
+        stroke-width: 39;
+        stroke-linecap: butt;
+        stroke-linejoin: round;
+      }
+      .edge-inner-cut {
+        fill: none;
+        stroke: #1c1d1a;
+        stroke-width: 33;
+        stroke-linecap: butt;
+        stroke-linejoin: round;
+      }
+      .center-line {
+        fill: none;
+        stroke: #ffffff;
+        stroke-width: 3.5;
+        stroke-linecap: butt;
+        stroke-linejoin: round;
+      }
+      .checker {
+        fill: #ffffff;
+      }
+    </style>
+
+    <!-- Single Continuous Centerline Path for the Entire Race Track -->
+    <path id="track-path" d="
+      M 100,50
+      L 504,50
+      A 52,52 0 0,1 556,102
+      L 556,410
+      A 54,54 0 0,1 448,410
+      L 448,228
+      A 54,54 0 0,0 340,228
+      A 54,54 0 0,1 232,228
+      A 54,54 0 0,0 124,228
+      L 124,302
+      A 54,54 0 0,0 178,356
+      L 256,356
+      A 54,54 0 0,1 256,464
+      L 100,464
+      A 52,52 0 0,1 48,412
+      L 48,102
+      A 52,52 0 0,1 100,50
+      Z" />
+  </defs>
+
+  <!-- Green Background -->
+  <rect id="background" class="grass-bg" width="600" height="510" />
+
+  <!-- ==================== RACE TRACK LAYERS ==================== -->
+  <g id="race-track">
+    <title>Complete Closed-Loop Race Track</title>
+
+    <!-- Layer 1: Outer Asphalt Shoulder -->
+    <use href="#track-path" class="asphalt" />
+
+    <!-- Layer 2: Yellow-Green Edge Stripes (Outer & Inner Borders) -->
+    <use href="#track-path" class="edge-outer" />
+
+    <!-- Layer 3: Inner Asphalt Road Surface -->
+    <use href="#track-path" class="edge-inner-cut" />
+
+    <!-- Layer 4: White Center Lane Markings -->
+    <g id="center-markings">
+      <!-- Top Straight Dashes -->
+      <line class="center-line" x1="178" y1="50" x2="206" y2="50" />
+      <line class="center-line" x1="228" y1="50" x2="256" y2="50" />
+      <line class="center-line" x1="280" y1="50" x2="308" y2="50" />
+      <line class="center-line" x1="332" y1="50" x2="360" y2="50" />
+      <line class="center-line" x1="382" y1="50" x2="410" y2="50" />
+
+      <!-- Top-Left Corner Arc -->
+      <path class="center-line" d="M 124,50 L 100,50 A 52,52 0 0,0 48,102 L 48,132" />
+
+      <!-- Top-Right Corner Arc -->
+      <path class="center-line" d="M 462,50 L 504,50 A 52,52 0 0,1 556,102 L 556,132" />
+
+      <!-- Far-Right Straight Dashes -->
+      <line class="center-line" x1="556" y1="258" x2="556" y2="286" />
+      <line class="center-line" x1="556" y1="308" x2="556" y2="336" />
+      <line class="center-line" x1="556" y1="358" x2="556" y2="384" />
+
+      <!-- Bottom-Right Hairpin Arc -->
+      <path class="center-line" d="M 556,384 L 556,410 A 54,54 0 0,1 448,410" />
+
+      <!-- Inner Right Vertical Straight Dash -->
+      <line class="center-line" x1="448" y1="258" x2="448" y2="282" />
+
+      <!-- Upper-Right Curve, Center Valley & Upper-Left Curve (Continuous S-Curve Marking) -->
+      <path class="center-line" d="
+        M 448,228
+        A 54,54 0 0,0 340,228
+        A 54,54 0 0,1 232,228
+        A 54,54 0 0,0 124,228" />
+
+      <!-- Inner Left Vertical to Middle Horizontal Elbow -->
+      <path class="center-line" d="M 124,302 A 54,54 0 0,0 178,356" />
+
+      <!-- Middle-Bottom Right Hairpin Arc -->
+      <path class="center-line" d="M 228,356 L 256,356 A 54,54 0 0,1 256,464 L 228,464" />
+
+      <!-- Bottom-Left Corner Arc -->
+      <path class="center-line" d="M 128,464 L 100,464 A 52,52 0 0,1 48,412 L 48,384" />
+    </g>
+
+    <!-- Layer 5: Checkered Start/Finish Line (Top Right Straight) -->
+    <g id="start-finish-line" transform="translate(430, 28)">
+      <title>Start / Finish Line</title>
+      <!-- Left Column (3 white squares) -->
+      <rect class="checker" x="0" y="6.3" width="6.5" height="6.3" />
+      <rect class="checker" x="0" y="18.9" width="6.5" height="6.3" />
+      <rect class="checker" x="0" y="31.5" width="6.5" height="6.3" />
+      <!-- Right Column (4 white squares) -->
+      <rect class="checker" x="6.5" y="0" width="6.5" height="6.3" />
+      <rect class="checker" x="6.5" y="12.6" width="6.5" height="6.3" />
+      <rect class="checker" x="6.5" y="25.2" width="6.5" height="6.3" />
+      <rect class="checker" x="6.5" y="37.8" width="6.5" height="6.3" />
+    </g>
+  </g>
+</svg>
