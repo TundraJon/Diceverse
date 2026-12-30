@@ -10,5 +10,6 @@ import { shipView } from './ship-view.js';
 import { highRollerView } from './highroller-view.js';
 import { martianView } from './martian-view.js';
 import { chaseView } from './chase-view.js';
+import { redlineView } from './redline-view.js';
 
-export const VIEWS = { pig: pigView, yacht: yachtView, shutbox: shutboxView, cliffhanger: cliffhangerView, salvage: salvageView, plunder: plunderView, dive: diveView, liars: liarsView, ship: shipView, highroller: highRollerView, martian: martianView, chase: chaseView };
+export const VIEWS = { pig: pigView, yacht: yachtView, shutbox: shutboxView, cliffhanger: cliffhangerView, salvage: salvageView, plunder: plunderView, dive: diveView, liars: liarsView, ship: shipView, highroller: highRollerView, martian: martianView, chase: chaseView, redline: redlineView };

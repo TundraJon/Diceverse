@@ -987,15 +987,17 @@ function showGameOver() {
   const soloTitle = (meta.soloTitle || ((v) => `Done in ${v} turns`))(value);
   const soloLabel = meta.soloLabel || ((v) => `${v} turns`);
   let newBest = false;
-  if (solo) newBest = updateBest(G.id, soloKey, value, meta.soloBest || 'low');
+  if (solo && value !== null && value !== undefined) newBest = updateBest(G.id, soloKey, value, meta.soloBest || 'low'); // (a lost run has no value)
   const winners = res.winners || (res.winner !== null && res.winner !== undefined ? [res.winner] : []);
   const optSeats = session.options.seats || [];
   const names = winners.map((i) => st.seats[i].name);
   const winText = winners.length > 1 ? `It's a tie: ${names.join(' and ')}` : `${names[0]} ${isMe(optSeats[winners[0]]) && names[0] === 'You' ? 'win' : 'wins'}`;
   announce(solo ? soloTitle : winText);
   openSheet((sheet, close) => {
-    sheet.appendChild(el('h2', null, solo ? soloTitle : winners.length > 1 ? `\u{1F91D} ${winText}` : `\u{1F3C6} ${winText}!`));
-    if (solo) {
+    const art = G.view.winnerArt ? G.view.winnerArt(winners, st, optSeats) : null; // a game's screen may draw its own trophy (Redline)
+    if (art) sheet.appendChild(art);
+    sheet.appendChild(el('h2', null, solo ? soloTitle : winners.length > 1 ? `\u{1F91D} ${winText}` : art ? `${winText}!` : `\u{1F3C6} ${winText}!`));
+    if (solo && value !== null && value !== undefined) {
       const best = loadBest(G.id, soloKey);
       sheet.appendChild(el('p', null, newBest ? 'New personal best!' : best !== null ? `Your best: ${soloLabel(best)}` : ''));
     }

@@ -133,7 +133,7 @@ export function createMoods({ sched, rand, redraw, announce, seatsOf }) {
         handoff = botSeat(i) && talkTurn[i] && AI_ROSTER[botIdOf(botSeat(i))].moods.HANDOFF ? i : null; // said when the next turn starts, if that is a human's
         if (waiting && !waiting.final) waiting = null; // a line still waiting for the speech slot when its turn ends is not said after the dice have been passed
         break;
-      case 'BUSTED': case 'BLOWN': case 'NO_MOVE': case 'DICE_LOST': case 'PENALTY':
+      case 'BUSTED': case 'BLOWN': case 'NO_MOVE': case 'DICE_LOST': case 'PENALTY': case 'SPUN_OUT':
         feel(i, 'SHOCKED');
         break;
       case 'COLUMN_WON': case 'BOX_SHUT': case 'CHALLENGE_WON': case 'ROUND_WON':

@@ -799,3 +799,48 @@ button.hrlgroup { cursor: pointer; }
 .mdblast { position: absolute; left: 50%; top: 50%; font-size: 5rem; line-height: 1; z-index: 8; pointer-events: none; transform: translate(-50%, -50%); animation: mdblast calc(1.55s * var(--rp, 1)) ease-out calc(0s - var(--el, 0ms)) both; }
 @keyframes mdblast { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); } 10% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 23% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .mdlaser, .mdboom { display: none; } .mddoomed, .mdspent { animation: mdfade 0.3s linear calc(0s - var(--el, 0ms)) both; } .mdblast { animation: mdblastfade calc(1.55s * var(--rp, 1)) linear calc(0s - var(--el, 0ms)) both; transform: translate(-50%, -50%); } @keyframes mdblastfade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } }
+
+/* ---- Redline (the racing game) ---- */
+.table.rltable { flex: none; justify-content: flex-start; align-items: stretch; gap: 8px; min-height: 0; padding: 0; }
+.rlboard { position: relative; width: min(100%, max(230px, calc((100dvh - 440px) * 510 / 600))); aspect-ratio: 510 / 600; margin: 0 auto; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #009c41; }
+.rlboard svg { display: block; width: 100%; height: 100%; }
+.rlt-grass { fill: #009c41; }
+.rlt-shoulder { fill: none; stroke: #1c1d1a; stroke-width: 44; stroke-linejoin: round; }
+.rlt-edge { fill: none; stroke: #dbe79b; stroke-width: 39; stroke-linejoin: round; }
+.rlt-road { fill: none; stroke: #1c1d1a; stroke-width: 33; stroke-linejoin: round; }
+.rlt-corner { fill: none; stroke: #f59e0b; stroke-width: 33; stroke-opacity: 0.8; }
+.rlt-marks > * { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linejoin: round; }
+.rlt-check rect { fill: #fff; }
+.rlt-num { fill: #fff; font-weight: 800; paint-order: stroke; stroke: #064e2b; stroke-width: 0.2em; stroke-linejoin: round; }
+.rlhalo { fill: var(--car, #e5484d); opacity: 0; }
+.rlcar.on .rlhalo { opacity: 0.45; }
+.rlcar.out { visibility: hidden; }
+.rlhelp { font-size: 0.8rem; color: var(--muted); text-align: center; }
+.rlswatch { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 2px; background: #f59e0b; vertical-align: -0.05em; }
+.rlgears { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rlgear { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 48px; padding: 4px; border-radius: 14px; border: 2px solid var(--gc); background: rgba(0, 0, 0, 0.35); color: var(--text); }
+.rlgear b { font-size: 1rem; }
+.rlgear small { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; }
+.rlgear.sel { background: var(--gc); color: #0b1b12; }
+.rldice { display: flex; justify-content: center; gap: 22px; align-items: center; flex-wrap: wrap; }
+.rldslot { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.rlblacks { display: flex; gap: 10px; }
+.rldice .die { --s: 44px; }
+.die.rlg .face { background: linear-gradient(145deg, #fff6df, #ecd9aa); }
+.die.rlg .symface { font-weight: 900; font-size: calc(var(--s) * 0.66); }
+.die.rlg1 .symface { color: #15803d; }
+.die.rlg2 .symface { color: #b78a00; }
+.die.rlg3 .symface { color: #dc2626; }
+.die.rlblack .face { background: linear-gradient(145deg, #3b3b42, #0e0e11); }
+.die.rlblack .pip { background: #f8fafc; box-shadow: none; }
+.die.rlblack .pip.danger { background: #f87171; }
+.rlstatus:empty { display: none; }
+.rlwin { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 6px; }
+.rltrophy { width: 96px; height: 106px; animation: rlpop 0.6s ease-out both; }
+.rlwho { font-weight: 800; display: flex; align-items: center; gap: 4px; }
+@keyframes rlpop { from { transform: translateY(14px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rltrophy { animation: none; } }
+.scores.rlscores { grid-template-columns: repeat(var(--n, 2), 1fr); gap: 6px; }
+.rlscores .chip { padding: 6px 8px; }
+.rlscores .chip .total { font-size: 1.35rem; }
+.rlscores .chip .name { flex-wrap: wrap; gap: 0 6px; }

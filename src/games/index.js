@@ -11,6 +11,7 @@ import * as ship from './ship.js';
 import * as highroller from './highroller.js';
 import * as martian from './martian.js';
 import * as chase from './chase.js';
+import * as redline from './redline.js';
 
-export const GAMES = { pig, yacht, shutbox, cliffhanger, salvage, plunder, dive, liars, ship, highroller, martian, chase };
-export const GAME_ORDER = ['pig', 'yacht', 'shutbox', 'cliffhanger', 'salvage', 'plunder', 'dive', 'liars', 'ship', 'highroller', 'martian', 'chase'];
+export const GAMES = { pig, yacht, shutbox, cliffhanger, salvage, plunder, dive, liars, ship, highroller, martian, chase, redline };
+export const GAME_ORDER = ['pig', 'yacht', 'shutbox', 'cliffhanger', 'salvage', 'plunder', 'dive', 'liars', 'ship', 'highroller', 'martian', 'chase', 'redline'];
