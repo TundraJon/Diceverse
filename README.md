@@ -37,6 +37,9 @@ Confirmed by the user (2026-12-30): the car was on space 23 in 2nd gear, rolled 
 
 The user's own rule is "end a turn inside each corner once". Ending a turn on 22 after missing 19-20 is ending a turn inside 21-22, so I think the count should be given. Decision for the user: A (my pick) a turn that ends inside the next corner after an overshoot also counts as the stop for that corner; or B keep it as built.
 
+### Planner 36 — Redline: two bots collided, both rolled a 1 on the black die, each took 1 LP; the user thinks each should take 2 LP (the user's report, 2026-12-30; not decided, not changed)
+The game follows the rule the user wrote down: each car that rolls a 1 takes 1 LP (Queue 133 "Collision"; the user's first text said "1-4 = 1 LP" on the D20). The code is `src/games/redline.js`, `COLLISION_ROLLED` and `DAMAGE` with cause `collision`. If a 1 cost 2 LP, the moving car would spin out (2 LP in its own turn); the user said neither car should spin out. Question for the user: should a 1 cost 2 LP, or 2 LP only when both cars roll a 1, or stay at 1 LP? My note: collisions already add to the damage (bots lose about 3 to 5 LP a lap), so more LP makes eliminations more common.
+
 ### Planner 33 — A trophy for the winner: only in the racing game, or in every game? (answered 2026-12-30: this game only; nothing to do)
 The user asked that the racing game's winner gets a trophy. Queue 133 has it for the racing game only. Whether the other 12 games should show a trophy too is not decided.
 
