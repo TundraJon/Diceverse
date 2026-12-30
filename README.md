@@ -21,6 +21,13 @@ _Empty — nothing queued right now._
 
 ## Build Planner
 
+### Planner 34 — Redline corners are wrong (the user's report from a real phone, 2026-12-30; not fixed, not authorized)
+The user raced one bot. The bot drove in 2nd and 3rd gear most of the time, took no damage and was almost half a track ahead. The user marked the screen: every 90 degree turn is its own corner, cut on straight up-and-down or left-and-right lines, 2 spaces long. A 180 degree turn is two corners, so the S-curve is 6 corners in a row ("be in first gear for that whole section"); a car must land in each or take damage.
+
+Why it went wrong (my reading of Build Log 133): I made each 180 degree turn one corner of 4 spaces and the S-curve only 3 corners, so a stop was almost free; the corner edges came from equal steps along the road, not from the 90 degree cuts; and the bot looks only one move ahead.
+
+The user's layout is 14 corners = 28 spaces (4 single 90 degree turns and 5 half circles = 10 corners). The straights (404, 308, 182, 74, 78, 156 and 310 units) hold 34 spaces of about one car length, so the lap is 62 spaces, not 60 (a decision for the user: Queue). I simulated this layout in Node (scratch, nothing changed) with the current bot: about 3 to 5.6 LP per car per lap, and in 2-bot games a car is put out in about half of the games (the 7 LP may be too harsh; tune only after the user plays it).
+
 ### Planner 33 — A trophy for the winner: only in the racing game, or in every game? (answered 2026-12-30: this game only; nothing to do)
 The user asked that the racing game's winner gets a trophy. Queue 133 has it for the racing game only. Whether the other 12 games should show a trophy too is not decided.
 
