@@ -70,7 +70,7 @@ Hooks the game supplies: `selectRule`, `resolveRule`, `bustRule`, `bankRule`. Th
 - **House rules:** every block parameter that a real-world variant changes is exposed as a named option with a default. The shell shows them as toggles per game. This is a differentiator, not an afterthought.
 - **Hidden info:** `observe()` strips what a seat cannot see.
 
-## 5. v1 recipes (10 games) - all rules **[verify]**
+## 5. v1 recipes (9 games) - all rules **[verify]**
 
 | Game | Dice | Roll flow | Resolve/score | Bust / bank | End | Specifics |
 |---|---|---|---|---|---|---|

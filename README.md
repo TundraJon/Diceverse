@@ -1508,3 +1508,8 @@ The Farkle mentions are removed from the two design docs (the user's request aft
 - [x] `docs/bot-lines-review.md`: Farkle removed from the Nervous, Shocked and Winning lines.
 
 Verification: `grep -ri farkle docs src` finds nothing (only old Build Log entries in this README keep the word). Not checked: the rest of `block-spec.md` still says "ten games" in places; left as it is.
+
+
+## Build Log 131 (completed)
+
+`docs/block-spec.md`: the heading "v1 recipes (10 games)" now says 9 games, because the table lists nine after Farkle was removed (Build Log 130). It was the only "ten games" count left in the file (the other count, under the overlap matrix, was fixed in Build Log 130). Docs only: no code change, so `APP_VERSION` stays 0.13.
