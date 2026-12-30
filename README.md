@@ -33,6 +33,8 @@ The user picked: no lanes, 3 gears with three special six-sided dice (the faces 
 
 **Spin-out.** If a car takes 2 LP in one turn (overshoot, collision, or both), it spins out: it stops on the space where the second LP was taken (for an overshoot, the second overshot space) and misses its next turn. After a spin-out the car is in 1st gear *(Added by Claude. Change before authorizing if wanted.)*. Only damage the car takes during its own turn counts toward a spin-out; the LP of a car that is hit from behind does not *(Added by Claude. Change before authorizing if wanted.)*.
 
+**Trophy** (the user's request: the winner gets a trophy). The winner's result screen shows a trophy drawn as SVG, in gold with the winner's colour (their Favorite) on the cup, next to the winner's tiny head and name *(the look is mine; Added by Claude. Change before authorizing if wanted.)*. It appears only after the winning car has crossed the line and the dice have stopped (250 ms rule), and it respects the reduced-motion setting (a small lift-in, none when reduced). The app has no trophy art today (only a bot mood emoji), so it is new art. The user has not said yet whether it is for this game only or for all 13 games; for now this game only, and I log the question in Planner 33.
+
 **Solo** *(Added by Claude. Change before authorizing if wanted.)*: one car on the track, no collisions; reach the finish in as few turns as you can. A car with 7 LP is out and the run is lost. The best result is kept like the other games' personal bests.
 
 **Bots.** A bot picks its gear with a game-level `choose` (the brain's other mode is for score races): it compares how far each gear is likely to move it against the chance of overshooting the next curve and the chance of a collision, with the normal noise of its style. Not a Monte Carlo of whole games. No new bot lines: the bot talk and faces use the existing event moods (a spin-out counts as a "shocked" event) *(Added by Claude. Change before authorizing if wanted.)*.
@@ -50,6 +52,9 @@ The user picked: no lanes, 3 gears with three special six-sided dice (the faces 
 **Checks.** Rules in Node: start roll results (1, 2-5, 6), every gear and die (the three face lists, averages 1.7, 3.5 and 5.5), spin-out at the second LP (overshoot, collision, both), 7 LP out, cars passing, a taken landing space, curve stop rules (stop in a curve, overshoot into the next curve), a seeded game always ends, bots finish games. Playwright (real speed for the dice timing): the whole game with 2, 3 and 4 players and Solo at 390x844, 360x740, 320x640 and 768x1024 with the three text sizes, 0 JS errors, the dice rule (nothing result-dependent before 250 ms), screenshots, a saved game resumes. Real-device checks to list in the Log: the track size on a small phone, the numbered gear dice and the black die, the car animation.
 
 ## Build Planner
+
+### Planner 33 — A trophy for the winner: only in the racing game, or in every game? (question, 2026-12-30)
+The user asked that the racing game's winner gets a trophy. Queue 133 has it for the racing game only. Whether the other 12 games should show a trophy too is not decided.
 
 ### Planner 32 — A simple racing dice game for Diceverse (the 13th game): board track and special dice (idea, 2026-12-30; the first version is designed and written up as Queue 133; the rest of the rules below wait for a later version)
 The user chose to make it a Diceverse game (option A), kept simple. This reverses nothing in Planner 26 (the big racing game still belongs to a separate app). Ideas came from Formula D (gear dice and a black die for risk), Rally Roll, Cubitos, Camel Up and Rallyman GT.
