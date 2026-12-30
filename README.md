@@ -1513,3 +1513,13 @@ Verification: `grep -ri farkle docs src` finds nothing (only old Build Log entri
 ## Build Log 131 (completed)
 
 `docs/block-spec.md`: the heading "v1 recipes (10 games)" now says 9 games, because the table lists nine after Farkle was removed (Build Log 130). It was the only "ten games" count left in the file (the other count, under the overlap matrix, was fixed in Build Log 130). Docs only: no code change, so `APP_VERSION` stays 0.13.
+
+
+## Build Log 132 (completed)
+
+`src/ui/avatar/avatar-png.js` is deleted, v0.14 (the user: "If avatar-PNG.js is unused, we can toss it"). Nothing imported it, and the picker never offered a PNG button, so there is no change in the app. If PNG export is wanted later, the user can send the file again.
+
+- [x] Deleted `src/ui/avatar/avatar-png.js` (checked first: no import in `src`, `build.mjs` or the docs).
+- [x] `APP_VERSION` is now 0.14.
+
+Verification (scratch scripts, none committed): `npm run build` works; the avatar checks (Settings picker, Favorites, game chips, Pass & Play, cover, Export/Import, fairy) pass again with 0 JS errors; the menu shows (v0.14). Two old test expectations in my throwaway check were stale (the version text and the Yacht table padding, which is 6 px by its own rule); the app was right. Older Log entries that name the file stay as they are.
