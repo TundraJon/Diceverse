@@ -17,7 +17,37 @@ Rules of engagement (standing rule, lifecycle, commit discipline, verification a
 
 ## Build Queue
 
-_Empty — nothing queued right now._
+### Queue 134 — Redline: 14 corners and a 62-space lap (NOT YET AUTHORIZED; waiting for "go ahead and build it"; from Planner 34, the user's report and the user's pick A, 2026-12-30)
+
+The user's rule: every 90 degree turn of the road is its own corner, 2 spaces long, and a corner starts and ends exactly where the turn starts and ends (on a straight up-and-down or left-and-right cut). A 180 degree turn is two corners. All the corner rules of Build Log 133 stay (stop in each corner once; 1 LP for each space past a corner; 2 LP in one turn spins the car out; landing in the next corner after an overshoot is not a stop). Only the corner list and the spaces change. Everything marked *(Added by Claude. Change before authorizing if wanted.)* is my choice.
+
+**The lap is 62 spaces** (the user picked A): 28 corner spaces (14 corners x 2) and 34 straight spaces. Each straight is cut into whole spaces, so a space is about one car length (37 to 52 units on a road 44 wide; the corner spaces are about 41 to 42). `LENGTH` is 62 and `FINISH` is 63. The start line moves from x 436 to x 459 on the top straight, so it sits on the edge of a space *(Added by Claude. Change before authorizing if wanted.)*. Space 1 is the first space after the line, space 62 the last before it; the grid (positions 0, -1, -2, -3) is on spaces 62, 61, 60, 59.
+
+**The spaces, in order from the line** (distance along the road, in units, from the start of the path at the top-left; the line is at 359):
+- 1: straight (359-404).
+- 2-3: top-right corner (the 90 degree turn).
+- 4-10: straight (7 spaces).
+- 11-12 and 13-14: the right hairpin, two corners.
+- 15-18: straight (4 spaces).
+- 19-20, 21-22, 23-24, 25-26, 27-28, 29-30: the S-curve, six corners in a row (three half circles). The user: "be in first gear for that whole section".
+- 31-32: straight (2 spaces, 37 units each).
+- 33-34: the left elbow (one 90 degree corner).
+- 35-36: straight (2 spaces, 39 units each).
+- 37-38 and 39-40: the bottom hairpin, two corners.
+- 41-43: straight (3 spaces, 52 units each, the longest).
+- 44-45: the bottom-left corner.
+- 46-52: straight (7 spaces).
+- 53-54: the top-left corner.
+- 55-62: straight (8 spaces) up to the line.
+
+So `CORNERS` = [[2,3],[11,12],[13,14],[19,20],[21,22],[23,24],[25,26],[27,28],[29,30],[33,34],[37,38],[39,40],[44,45],[53,54]]. The space edges are not equal steps any more: `redline-art.js` gets a table of the 62 space edges (the corner edges are the exact ends of each quarter turn, the straights are cut in equal parts), and `spaceDist(p)` reads it. Old saves of Redline would replay on a different track: the saved game is cleared and the Log says so (the game was released one build ago).
+
+**Screen** *(Added by Claude. Change before authorizing if wanted.)*: the orange corner road now covers exactly the 14 quarter turns; a thin white cut line crosses the road at the start and end of every corner (like the user's purple lines), so the six corners of the S can be counted. The track numbers (every 5th space) are redrawn for 62 spaces. The car is drawn 40 units long, not 45, so two cars on the short 37-39 unit spaces do not overlap much. The score strip says "/ 62" and the rules sheet and the help line say 62 spaces, 14 corners.
+
+**Bots** *(Added by Claude. Change before authorizing if wanted.)*: a bot looks one move further: a landing space is worth more if, next turn, some gear gives a good chance to stop in the next corner (and less if every gear would overshoot it). The LP cost, the 7 LP and the spin-out cost are not changed. In my Node test (scratch, current bot, this layout) a car lost about 3 to 5.6 LP a lap and, in 2-bot games, a car was put out in about half of the games; the build reports the new numbers and tunes nothing unless the user says so.
+
+**Checks.** Node: the 14 corners are 2 spaces each; every corner edge is within 0.01 unit of the start or end of a quarter turn (the road heading there is exactly up, down, left or right); the 62 space edges add up to the road length; the S-curve is six consecutive corners; the rules tests of Build Log 133 again with the new list (a stop, an overshoot of 1, a spin-out at the second space, a second corner after an overshoot, crossing the line); every seeded bot game ends; the bots' LP numbers. Playwright (0 JS errors): a game vs 2 bots, Solo, a resumed game; 4 players at 390x844, 360x740, 320x640 and 768x1024 in 3 text sizes (no sideways scroll, no text under 12 px, ROLL on screen); a screenshot of the S-curve and the cut lines; the dice rule again (250 ms). Real-device checks to list in the Log: the car size on the short spaces, the cut lines, the bots' play. `APP_VERSION` goes to 0.16.
+
 
 ## Build Planner
 
