@@ -34,9 +34,10 @@
       .lg { fill: #b9bcc2; }
       .bl { fill: #3b8fe0; }
       .yl { fill: #f5c518; }
-      .vz { fill: #1e3a8a; stroke: none; }
+      .vz { fill: url(#visor-grad); stroke: none; }
       .tl { stroke: #4a4d57; }
     </style>
+  <linearGradient id="visor-grad" gradientUnits="userSpaceOnUse" x1="468" y1="0" x2="532" y2="0"><stop offset="0" stop-color="#1f4fa3" /><stop offset="1" stop-color="#0a1740" /></linearGradient>
   <clipPath id="helmet-clip"><path d="M 468,424 C 468,397 482,384 500,384 C 518,384 532,397 532,424 C 532,451 518,470 500,470 C 482,470 468,451 468,424 Z" /></clipPath>
   </defs>
 
