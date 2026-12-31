@@ -17,7 +17,22 @@ Rules of engagement (standing rule, lifecycle, commit discipline, verification a
 
 ## Build Queue
 
-_Empty — nothing queued right now._
+### Queue 139 — A spin-out inside a corner must count as that corner's stop (NOT YET AUTHORIZED; waiting for "go ahead and build it"; the user's report 2026-12-31, with an audit)
+
+**The report.** The user spun out inside a corner. Next turn they rolled a 5 (2nd gear) and took 4 LP, and spun out again. A car that spun out inside a corner has stopped in it, so it should not pay for that corner when it leaves.
+
+**Cause (found by reading `planMove`, `src/games/redline.js` line 140).** When a move overshoots a corner, the second LP space is where the car stops. That space is often the first space of the next corner (the S-curve corners touch). The rule "ending the turn inside the very next corner is that corner's stop" has a condition `over < 2`, put in v0.17 ("no stop when the move is a spin-out"). So the spun car stands inside the corner but has no stop for it (`car.next` still points at it). On the next move it leaves that corner, which counts as an overshoot: 1 LP per space past it. That is how a 5 cost 4 LP: the corner it stood in, plus the corners after.
+
+**Audit (scratch run, not committed):** 28,370 bot turns (2 and 4 cars, 3 bot styles, 240 games). Every turn that ended standing inside a corner without its stop was a spin-out: 306 turns (about 1 in 93). No other kind of move ends inside a corner with no credit. Checked: normal stop, stop in either of the 2 spaces, overshoot of 1 LP then stop in the next corner, fast start past corner 1, collision LP with a stop, a move cut short by a full space, and a stop after a collision spin. All behave as the rules say. Most 2 LP in one turn moves that were not corner overshoots (overshoot 1 + collision 1) already credit the stop.
+
+**Fix (my spec).** Remove the `over < 2` condition so a spin-out that ends inside the very next corner gets that corner's stop (`CORNER_STOPPED`, `next` moves on). In `redline-view.js` nothing else changes: `CORNER_STOPPED` already moves the help line "Next: ...". The rules sheet line "Spin-out" gets one added sentence: "If it spins out inside a corner, that counts as its stop in that corner." Bots: `p.stop` already gives +1.5, so they will value a spin that lands in a corner a little higher; I re-run the bot games and report LP per lap. *(Added by Claude. Change before authorizing if wanted.)*
+
+**Not changed (noted):** a spun car that stands past a corner it missed (not inside the next one) still has no stop for the missed corner, and nothing else is owed: the LP were already taken. A car stopped in a corner by the spin cannot be asked for a second stop there.
+
+**Version.** `APP_VERSION` goes to 0.22. Old saves: a saved game with a spun car inside a corner keeps `next` as saved, so that car still pays once; new games are right. No flag change (I would not clear saves for this). *(Added by Claude.)*
+
+**Checks.** Unit run: the spin that ends inside the next corner gives `stop`, `next` moves on, and the next move from there costs 0 LP; the user's case (2nd gear, roll 5) re-built from a seed; a full set of seeded bot games ends; the audit count above goes to 0. Playwright (0 JS errors): a spun car in a corner shows "Next:" as the corner after; the 250 ms dice rule; a full game.
+
 
 ## Build Planner
 
