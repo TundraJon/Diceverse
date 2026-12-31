@@ -17,7 +17,18 @@ Rules of engagement (standing rule, lifecycle, commit discipline, verification a
 
 ## Build Queue
 
-_Empty — nothing queued right now._
+### Queue 138 — Redline spin 2 seconds, sparks twice as big, Pig's 1 pip (NOT YET AUTHORIZED; waiting for "go ahead and build it"; the user's three requests, 2026-12-31)
+
+**1. The spin-out lasts 2 seconds.** `SPIN_MS` goes from 1000 to 2000. The car still turns 450 degrees to the right and ends 90 degrees to the right of the road; the turn is slower (the start is fast and it slows toward the end, as now). The SPUN_OUT event already waits 2.5 s, so the next event still starts after the spin. With `?speed=0` and with reduced motion the car still turns at once.
+
+**2. Sparks twice as big.** Each spark line is twice as long (4.5 to 9 units), twice as thick (1.8 to 3.6) and flies twice as far (16 to 26 units becomes 32 to 52). The reduced-motion flash circle is twice as wide (radius 9 to 18). The time stays 1 second.
+
+**3. Pig's 1 pip.** The red pip of the 1 face is drawn 48 px tall because the old `.danger` button rule (`min-height: 48px`, `theme.css`) also hits `.pip.danger`. Option A (my pick): fix the cause for every pip die with a red 1 (`.pip.danger { min-height: 0; border: 0; border-radius: 50%; }`), which makes Pig's 1 round and the same size as the other pips; any other game that shows a red 1 gets the same fix and I check each one. Option B: Pig only (`.dice.pig .pip.danger`), the other games keep the fault. The user said "Pig's number one"; Redline's black die is already fixed.
+
+**Version.** `APP_VERSION` goes to 0.21. No old save is affected.
+
+**Checks.** Playwright (0 JS errors): the spin takes about 2 s and turns 450 degrees (read frame by frame; `?speed=0` turns at once); the sparks are twice the old size (screenshot next to the old size, bounding box about twice); Pig's 1 pip is round, as big as the other pips (screenshot, the pip box measured); every other game with pip dice is checked (pip sizes measured, screenshot where a red 1 shows); a full Redline game; the 250 ms dice rule.
+
 
 ## Build Planner
 
