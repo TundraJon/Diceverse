@@ -17,18 +17,7 @@ Rules of engagement (standing rule, lifecycle, commit discipline, verification a
 
 ## Build Queue
 
-### Queue 138 — Redline spin 2 seconds, sparks twice as big, Pig's 1 pip (NOT YET AUTHORIZED; waiting for "go ahead and build it"; the user's three requests, 2026-12-31)
-
-**1. The spin-out lasts 2 seconds.** `SPIN_MS` goes from 1000 to 2000. The car still turns 450 degrees to the right and ends 90 degrees to the right of the road; the turn is slower (the start is fast and it slows toward the end, as now). The SPUN_OUT event already waits 2.5 s, so the next event still starts after the spin. With `?speed=0` and with reduced motion the car still turns at once.
-
-**2. Sparks twice as big.** Each spark line is twice as long (4.5 to 9 units), twice as thick (1.8 to 3.6) and flies twice as far (16 to 26 units becomes 32 to 52). The reduced-motion flash circle is twice as wide (radius 9 to 18). The time stays 1 second.
-
-**3. Pig's 1 pip.** The red pip of the 1 face is drawn 48 px tall because the old `.danger` button rule (`min-height: 48px`, `theme.css`) also hits `.pip.danger`. Option A (my pick): fix the cause for every pip die with a red 1 (`.pip.danger { min-height: 0; border: 0; border-radius: 50%; }`), which makes Pig's 1 round and the same size as the other pips; any other game that shows a red 1 gets the same fix and I check each one. Option B: Pig only (`.dice.pig .pip.danger`), the other games keep the fault. The user said "Pig's number one"; Redline's black die is already fixed.
-
-**Version.** `APP_VERSION` goes to 0.21. No old save is affected.
-
-**Checks.** Playwright (0 JS errors): the spin takes about 2 s and turns 450 degrees (read frame by frame; `?speed=0` turns at once); the sparks are twice the old size (screenshot next to the old size, bounding box about twice); Pig's 1 pip is round, as big as the other pips (screenshot, the pip box measured); every other game with pip dice is checked (pip sizes measured, screenshot where a red 1 shows); a full Redline game; the 250 ms dice rule.
-
+_Empty — nothing queued right now._
 
 ## Build Planner
 
@@ -58,7 +47,7 @@ The game follows the rule the user wrote down: each car that rolls a 1 takes 1 L
 (1) A spun-out car is drawn sideways (40 units across a road 44 wide), so another car on its space overlaps it. A sideways car cannot fit beside a car on a 37 to 52 unit space. Options: A (my pick) art only: when a spun car shares a space, draw the spun car at the back of the space, so the neighbor stays in front of it (the spun car may reach a few units into the space behind); B rules: a spun-out car fills the whole space (no car may end on it, a move that would end there stops behind it).
 (2) The user says the second car should always be to the LEFT OF THE WAY THE CAR IS FACING, and that now it is "straight to the left on the track". What the code does (`placeCar`, `LANE`): the later car is moved to the left of the way the road is heading (on the right-hand straight, where cars drive down the screen, that is the right side of the screen; on the bottom straight, where cars drive left, it is the lower side). I could not find a place where it is screen-left on purpose. I need the user to say where on the track it looks wrong (which straight or corner) and which car faces which way. Possible causes: the spun car (it faces sideways, so its "left" is the road direction, not the lane), or the side looks wrong to the user because the track is turned.
 
-### Planner 39 — Redline: wrecks with smoke, sparks on a collision, and the black die's red "1" (the user's requests, 2026-12-30; built in Build Log 138, v0.20; Pig's 1 pip still has the fault)
+### Planner 39 — Redline: wrecks with smoke, sparks on a collision, and the black die's red "1" (the user's requests, 2026-12-30; built in Build Log 138, v0.20; Pig's 1 pip fixed in Build Log 139, v0.21)
 (1) A car that reaches 7 of 7 LP is moved off the track and has smoke coming from its engine, so the carnage can be seen. Today an out car is hidden (`.rlcar.out { visibility: hidden }`). Idea: the car stays on the grass next to the space where it went out, turned a little, with grey smoke puffs that loop; wrecks do not sit on top of each other; reduced motion shows still smoke. Question: where on the grass. Options: A (my pick) beside the road on the side with more room (the same way the number labels pick a side); B in a row at the edge of the board.
 (2) Sparks for about a second when there is a collision, between the two cars. Idea: a small burst of sparks where the two cars meet, as soon as the moving car arrives (not result-dependent, so the 250 ms dice rule does not apply to the sparks). Question: on every collision (every time the black die is rolled), or only when the die is a 1 and LP are lost? My pick: every collision, since the user said "if there is a collision".
 (3) The black die's 1: reproduced. The red pip of the 1 face is drawn as a tall bar, 7 wide and 48 px tall on a 44 px face (it sticks out below the die). The same shared rule draws a 10 x 48 px pip on Pig's 60 px die. The cause is the shared pip rule in `src/ui/theme.css` (`.pip` is 60% by 60% inside a 3x3 grid: the percentage height of the single pip is not resolved against its row). Options: A (my pick) fix it only for Redline's black die (`.die.rlblack`); B fix the shared `.pip` rule, which also changes Pig and every other pip die (to be checked in each game). Nothing is changed yet.
@@ -1679,4 +1668,15 @@ Verification (scratch scripts, none committed): Playwright, 0 JS errors. Spin-ou
 Needs a real-device check: the smoke and sparks on a phone (the sparks are small, about 10 px at 390 px wide); where a wreck lands near other roads; the 1 second spin; a spun car next to a normal car.
 
 Notes (not fixed): (1) The wreck is drawn above the road cars; a wreck sits where there was room, so on a crowded track it can touch a number label. (2) The reduced-motion smoke follows the phone's own setting, not the app's.
+
+## Build Log 139 (completed)
+
+Three small changes, v0.21 (Queue 138: "A, go ahead and build it").
+
+- [x] `src/ui/views/redline-view.js`: `SPIN_MS` is 2000 (the spin-out turns the car 450 degrees to the right in about 2 seconds). The sparks are twice as big: each line 9 units long (was 4.5), flying 32 to 52 units (was 16 to 26); the reduced-motion flash has radius 18 (was 9).
+- [x] `src/ui/theme.css`: `.rlsp` stroke width 3.6 (was 1.8). Pig's 1 (option A, the cause): `.pip.danger` now has `min-height: 0; border: 0; border-radius: 50%` so the old red-button rule `.danger` (min-height 48px) no longer makes the 1 pip tall; this replaces the Redline-only rule `.die.rlblack .pip.danger { min-height ... }` of Build Log 138 (the colour rule for that die stays). `APP_VERSION` is now 0.21. `index.html` and `sw.js` rebuilt.
+
+Verification (scratch scripts, none committed): Playwright, 0 JS errors. The spin: 449 degrees clockwise, read frame by frame; the turn runs 1.77 s above the 0.3 degree-per-frame mark and settles by 2.0 s (the first run of this test read the wrong car after the car list was re-ordered at the end of the event: a test mistake, not the app). Sparks: screenshot checked, about twice as big; one burst, 1077 ms, after the die stopped. Pig's 1 pip: 10 x 10 px on a 60 px face, round (screenshot checked); Redline's 7 x 7 on 44. The other 11 games were started and checked for stretched red-1 pips: none drawn in my short runs (Cliffhanger and Deep Dive, which use the red 1 by default, showed no pips in a 14-click run), so those two are not seen with the fix. A full Redline game, Pass & Play, the 250 ms dice rule (start 1249 ms, gear 1549 ms), the phone sizes in 3 text sizes (no sideways scroll, no text under 12 px, ROLL on screen), Pig.
+
+Needs a real-device check: the 2 second spin and the bigger sparks on a phone; a red 1 in Cliffhanger and Deep Dive (the shared fix applies there; I could not make a red 1 show in my short test runs).
 

@@ -28,7 +28,7 @@ const LANE = 9.5; // two cars on one space: each this far from the middle of the
 const SPUN_BACK = 20; // a spun-out car (sideways, 19 across the road) and a car that is not spun on one space: the spun car this far back,
 const FRONT_OF_SPUN = 9.5; // the other car this far forward, so they do not overlap (a little of each reaches into the next space)
 let sparkCount = 0; // every collision with damage gets a new number, so its sparks play once
-const SPIN_MS = 1000; // a spin-out turns the car 450 degrees in about a second
+const SPIN_MS = 2000; // a spin-out turns the car 450 degrees in about two seconds
 const TYRE = 6; // and the later car is set back one tyre length, so the tyres do not overlap
 const MS_PER_SPACE = 140; // how long a car takes for one space
 
@@ -483,12 +483,12 @@ function sparksBetween(ui, a, b, reduced) {
   const pb = at(b);
   if (!pa || !pb) return;
   const g = sv('g', { class: 'rlspark', transform: `translate(${((pa[0] + pb[0]) / 2).toFixed(1)} ${((pa[1] + pb[1]) / 2).toFixed(1)})` });
-  if (reduced) g.appendChild(sv('circle', { r: 9, class: 'rlflash' }));
+  if (reduced) g.appendChild(sv('circle', { r: 18, class: 'rlflash' }));
   else {
     for (let n = 0; n < 10; n++) {
       const ang = ((n * 36 + (n % 2) * 11) * Math.PI) / 180;
-      const dist = 16 + (n % 3) * 5;
-      const l = sv('line', { x1: 0, y1: 0, x2: (Math.cos(ang) * 4.5).toFixed(2), y2: (Math.sin(ang) * 4.5).toFixed(2), class: n % 2 ? 'rlsp b' : 'rlsp' });
+      const dist = 32 + (n % 3) * 10; // twice as far as before
+      const l = sv('line', { x1: 0, y1: 0, x2: (Math.cos(ang) * 9).toFixed(2), y2: (Math.sin(ang) * 9).toFixed(2), class: n % 2 ? 'rlsp b' : 'rlsp' });
       l.style.setProperty('--dx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
       l.style.setProperty('--dy', `${(Math.sin(ang) * dist).toFixed(1)}px`);
       g.appendChild(l);
