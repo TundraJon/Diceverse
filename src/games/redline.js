@@ -136,8 +136,8 @@ export function planMove(s, idx, roll) {
   for (let k = car.next; k < CORNERS.length; k++) if (CORNERS[k][1] < pos) lastMissed = k;
   let stop = null;
   if (lastMissed < 0 && car.next < CORNERS.length && pos >= CORNERS[car.next][0] && pos <= CORNERS[car.next][1]) stop = car.next;
-  // after an overshoot, ending the turn inside the very next corner is that corner's stop (no spin-out: that car has no stop to give)
-  if (lastMissed >= 0 && over < 2 && lastMissed + 1 < CORNERS.length && pos >= CORNERS[lastMissed + 1][0] && pos <= CORNERS[lastMissed + 1][1]) stop = lastMissed + 1;
+  // after an overshoot, ending the turn inside the very next corner is that corner's stop (a spin-out that stops inside it counts too)
+  if (lastMissed >= 0 && lastMissed + 1 < CORNERS.length && pos >= CORNERS[lastMissed + 1][0] && pos <= CORNERS[lastMissed + 1][1]) stop = lastMissed + 1;
   let hits = []; // a collision: ending on a space with a car on it, or right behind a car (then every car on the space in front)
   if (pos < FINISH && pos !== from) {
     hits = at(pos);

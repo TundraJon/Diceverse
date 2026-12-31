@@ -17,22 +17,7 @@ Rules of engagement (standing rule, lifecycle, commit discipline, verification a
 
 ## Build Queue
 
-### Queue 139 — A spin-out inside a corner must count as that corner's stop (NOT YET AUTHORIZED; waiting for "go ahead and build it"; the user's report 2026-12-31, with an audit)
-
-**The report.** The user spun out inside a corner. Next turn they rolled a 5 (2nd gear) and took 4 LP, and spun out again. A car that spun out inside a corner has stopped in it, so it should not pay for that corner when it leaves.
-
-**Cause (found by reading `planMove`, `src/games/redline.js` line 140).** When a move overshoots a corner, the second LP space is where the car stops. That space is often the first space of the next corner (the S-curve corners touch). The rule "ending the turn inside the very next corner is that corner's stop" has a condition `over < 2`, put in v0.17 ("no stop when the move is a spin-out"). So the spun car stands inside the corner but has no stop for it (`car.next` still points at it). On the next move it leaves that corner, which counts as an overshoot: 1 LP per space past it. That is how a 5 cost 4 LP: the corner it stood in, plus the corners after.
-
-**Audit (scratch run, not committed):** 28,370 bot turns (2 and 4 cars, 3 bot styles, 240 games). Every turn that ended standing inside a corner without its stop was a spin-out: 306 turns (about 1 in 93). No other kind of move ends inside a corner with no credit. Checked: normal stop, stop in either of the 2 spaces, overshoot of 1 LP then stop in the next corner, fast start past corner 1, collision LP with a stop, a move cut short by a full space, and a stop after a collision spin. All behave as the rules say. Most 2 LP in one turn moves that were not corner overshoots (overshoot 1 + collision 1) already credit the stop.
-
-**Fix (my spec).** Remove the `over < 2` condition so a spin-out that ends inside the very next corner gets that corner's stop (`CORNER_STOPPED`, `next` moves on). In `redline-view.js` nothing else changes: `CORNER_STOPPED` already moves the help line "Next: ...". The rules sheet line "Spin-out" gets one added sentence: "If it spins out inside a corner, that counts as its stop in that corner." Bots: `p.stop` already gives +1.5, so they will value a spin that lands in a corner a little higher; I re-run the bot games and report LP per lap. *(Added by Claude. Change before authorizing if wanted.)*
-
-**Not changed (noted):** a spun car that stands past a corner it missed (not inside the next one) still has no stop for the missed corner, and nothing else is owed: the LP were already taken. A car stopped in a corner by the spin cannot be asked for a second stop there.
-
-**Version.** `APP_VERSION` goes to 0.22. Old saves: a saved game with a spun car inside a corner keeps `next` as saved, so that car still pays once; new games are right. No flag change (I would not clear saves for this). *(Added by Claude.)*
-
-**Checks.** Unit run: the spin that ends inside the next corner gives `stop`, `next` moves on, and the next move from there costs 0 LP; the user's case (2nd gear, roll 5) re-built from a seed; a full set of seeded bot games ends; the audit count above goes to 0. Playwright (0 JS errors): a spun car in a corner shows "Next:" as the corner after; the 250 ms dice rule; a full game.
-
+_Empty — nothing queued right now._
 
 ## Build Planner
 
@@ -1694,4 +1679,17 @@ Three small changes, v0.21 (Queue 138: "A, go ahead and build it").
 Verification (scratch scripts, none committed): Playwright, 0 JS errors. The spin: 449 degrees clockwise, read frame by frame; the turn runs 1.77 s above the 0.3 degree-per-frame mark and settles by 2.0 s (the first run of this test read the wrong car after the car list was re-ordered at the end of the event: a test mistake, not the app). Sparks: screenshot checked, about twice as big; one burst, 1077 ms, after the die stopped. Pig's 1 pip: 10 x 10 px on a 60 px face, round (screenshot checked); Redline's 7 x 7 on 44. The other 11 games were started and checked for stretched red-1 pips: none drawn in my short runs (Cliffhanger and Deep Dive, which use the red 1 by default, showed no pips in a 14-click run), so those two are not seen with the fix. A full Redline game, Pass & Play, the 250 ms dice rule (start 1249 ms, gear 1549 ms), the phone sizes in 3 text sizes (no sideways scroll, no text under 12 px, ROLL on screen), Pig.
 
 Needs a real-device check: the 2 second spin and the bigger sparks on a phone; a red 1 in Cliffhanger and Deep Dive (the shared fix applies there; I could not make a red 1 show in my short test runs).
+
+## Build Log 140 (completed)
+
+A spin-out inside a corner now counts as that corner's stop, v0.22 (Queue 139: "Go ahead and build it").
+
+- [x] `src/games/redline.js`, `planMove`: removed the `over < 2` condition from the "ending inside the very next corner after an overshoot" rule, so a spin-out that stops inside that corner gets `stop`, and `next` moves on. Nothing else in the rules changed.
+- [x] `src/ui/views/redline-view.js`: rules sheet "Spin-out" line has one new sentence ("If it spins out inside a corner, that counts as its stop in that corner."). `src/shell/version.js`: `APP_VERSION` 0.22. `index.html` and `sw.js` rebuilt.
+
+Verification (scratch scripts, none committed): the audit run (28,440 bot turns) now finds 0 turns that end inside a corner without its stop (was 306). The user's case rebuilt: from space 10 a 4 overshoots corner 11-12, spins out on 14 (inside corner 13-14), and now has `stop` 2 and `next` 3; the next move of 5 goes to 19, corner 19-20, with 0 LP (was 4). Every seeded bot game ends (60 of 60 with 2 cars and with 4 cars); LP per car per lap 4.04 (2 cars) and 5.17 (4 cars), not tuned. Playwright: 0 JS errors, a full game, Pass & Play, the 250 ms dice rule (start 1240 ms, gear 1513 ms). The rules sheet sentence and the "Next:" help line were not looked at on screen.
+
+Old saves: a saved game with a spun car already inside a corner keeps its old `next`, so that one car still pays once. No flag change.
+
+Needs a real-device check: spin out inside a corner, then move on: no LP for the corner you stood in, and the help line shows the next corner.
 

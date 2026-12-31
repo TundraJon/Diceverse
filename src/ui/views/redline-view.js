@@ -77,7 +77,7 @@ export const redlineView = {
      'Two cars can share a space, but not three. You can drive past cars. If your move would end on a space that already has two cars, you stop right behind it.',
      `Corners are the orange parts of the road: ${CORNERS.length} corners, 2 spaces each. A half circle is two corners. You must end a turn inside each corner once. If a move carries you past a corner you did not stop in, you take 1 LP for each space past it. LP means Life Points. At ${MAX_LP} LP you are out of the race.`,
      'Collisions: if you end on the same space as another car, or right behind one, roll the black die once. A 1 costs you and each car you hit 1 LP. If your hit puts a car out, you take 1 LP more for each.',
-     'Spin-out: if a car takes 2 LP in one turn, it spins out. It stops where the second LP was taken, misses its next turn and restarts in 1st gear. A spun-out car is drawn turned sideways.',
+     'Spin-out: if a car takes 2 LP in one turn, it spins out. It stops where the second LP was taken, misses its next turn and restarts in 1st gear. If it spins out inside a corner, that counts as its stop in that corner. A spun-out car is drawn turned sideways.',
      'If only one car is still running, it wins. Solo: finish the lap in as few turns as you can. If you reach 7 LP the run is lost.']
       .forEach((t) => sheet.appendChild(el('p', null, t)));
   },
